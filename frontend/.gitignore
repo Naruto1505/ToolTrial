@@ -1,0 +1,7 @@
+node_modules/
+dist/
+src/snapshot.json
+.env*
+*.log
+coverage/
+.vite/
