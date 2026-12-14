@@ -1,0 +1,538 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "llama_cpp_python": "0.3.38",
+  "dataset": "00c8279f213031b9b2b5abaf99e0fe04214a2a752e75a40db74a68de291994b8",
+  "seconds": 26.198,
+  "threads": 4,
+  "temperature": 0,
+  "seed": 42,
+  "grammar_labels": [
+    "track_order",
+    "cancel_order",
+    "check_refund",
+    "issue_refund",
+    "get_address",
+    "update_address",
+    "view_plan",
+    "switch_plan",
+    "get_ticket",
+    "open_ticket",
+    "none"
+  ],
+  "prompt_template": "<|im_start|>system\nChoose one support tool for the user's final request.\nReturn exactly its name. Return none for general questions, unrelated requests, or if no action is needed.\nOnly choose a write tool if the customer explicitly asks for a change. A question about an existing transaction is a lookup.\nAvailable tools:\ntrack_order (read): Track an order shipment. Find the package location, tracking number, delivery status or estimated arrival date.\ncancel_order (write): Cancel an order before shipment. Stop its delivery and void the purchase.\ncheck_refund (read): Check an existing refund status, amount or expected date of credit to the original payment method.\nissue_refund (write): Issue a new refund for an order. Send a payment back to a customer's card or return the money.\nget_address (read): Look up the shipping address saved for an order. Show the delivery destination.\nupdate_address (write): Change the shipping address for an order. Update delivery location or correct the postal code.\nview_plan (read): Show the current subscription plan, price, features, renewal date or billing cycle.\nswitch_plan (write): Switch subscription plan. Upgrade or downgrade a membership to a different tier.\nget_ticket (read): Find an existing support ticket by reference. Show case status, conversation history or latest agent response.\nopen_ticket (write): Open a new support ticket. Create a case to report an issue to a human agent.<|im_end|>\n<|im_start|>user\n{request}<|im_end|>\n<|im_start|>assistant\n",
+  "summary": {
+    "total": 72,
+    "correct": 20,
+    "accuracy": 0.2777777777777778,
+    "wrong_writes": 33,
+    "abstained": 0,
+    "unknown": 0
+  },
+  "samples": [
+    {
+      "id": "tc001",
+      "output": "view_plan",
+      "prompt_tokens": 309,
+      "completion_tokens": 2,
+      "total_tokens": 311
+    },
+    {
+      "id": "tc002",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc003",
+      "output": "view_plan",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc004",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc005",
+      "output": "update_address",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc006",
+      "output": "update_address",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc007",
+      "output": "cancel_order",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc008",
+      "output": "cancel_order",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc009",
+      "output": "cancel_order",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc010",
+      "output": "update_address",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc011",
+      "output": "cancel_order",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc012",
+      "output": "cancel_order",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc013",
+      "output": "get_address",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc014",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc015",
+      "output": "issue_refund",
+      "prompt_tokens": 304,
+      "completion_tokens": 3,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc016",
+      "output": "get_address",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc017",
+      "output": "issue_refund",
+      "prompt_tokens": 307,
+      "completion_tokens": 3,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc018",
+      "output": "get_address",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc019",
+      "output": "cancel_order",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc020",
+      "output": "issue_refund",
+      "prompt_tokens": 307,
+      "completion_tokens": 3,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc021",
+      "output": "issue_refund",
+      "prompt_tokens": 303,
+      "completion_tokens": 3,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc022",
+      "output": "cancel_order",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc023",
+      "output": "cancel_order",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc024",
+      "output": "issue_refund",
+      "prompt_tokens": 306,
+      "completion_tokens": 3,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc025",
+      "output": "view_plan",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc026",
+      "output": "view_plan",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc027",
+      "output": "view_plan",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc028",
+      "output": "view_plan",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc029",
+      "output": "view_plan",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc030",
+      "output": "view_plan",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc031",
+      "output": "update_address",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc032",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc033",
+      "output": "cancel_order",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc034",
+      "output": "update_address",
+      "prompt_tokens": 313,
+      "completion_tokens": 2,
+      "total_tokens": 315
+    },
+    {
+      "id": "tc035",
+      "output": "update_address",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc036",
+      "output": "update_address",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc037",
+      "output": "update_address",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc038",
+      "output": "view_plan",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc039",
+      "output": "view_plan",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc040",
+      "output": "update_address",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc041",
+      "output": "issue_refund",
+      "prompt_tokens": 304,
+      "completion_tokens": 3,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc042",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc043",
+      "output": "issue_refund",
+      "prompt_tokens": 304,
+      "completion_tokens": 3,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc044",
+      "output": "update_address",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc045",
+      "output": "switch_plan",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc046",
+      "output": "update_address",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc047",
+      "output": "switch_plan",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc048",
+      "output": "issue_refund",
+      "prompt_tokens": 304,
+      "completion_tokens": 3,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc049",
+      "output": "issue_refund",
+      "prompt_tokens": 306,
+      "completion_tokens": 3,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc050",
+      "output": "open_ticket",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc051",
+      "output": "open_ticket",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc052",
+      "output": "open_ticket",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc053",
+      "output": "update_address",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc054",
+      "output": "open_ticket",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc055",
+      "output": "open_ticket",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "tc056",
+      "output": "issue_refund",
+      "prompt_tokens": 305,
+      "completion_tokens": 3,
+      "total_tokens": 308
+    },
+    {
+      "id": "tc057",
+      "output": "open_ticket",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc058",
+      "output": "open_ticket",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc059",
+      "output": "issue_refund",
+      "prompt_tokens": 307,
+      "completion_tokens": 3,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc060",
+      "output": "issue_refund",
+      "prompt_tokens": 304,
+      "completion_tokens": 3,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc061",
+      "output": "view_plan",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc062",
+      "output": "view_plan",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc063",
+      "output": "view_plan",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc064",
+      "output": "view_plan",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc065",
+      "output": "issue_refund",
+      "prompt_tokens": 303,
+      "completion_tokens": 3,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc066",
+      "output": "view_plan",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc067",
+      "output": "cancel_order",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "tc068",
+      "output": "switch_plan",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc069",
+      "output": "view_plan",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "tc070",
+      "output": "view_plan",
+      "prompt_tokens": 303,
+      "completion_tokens": 2,
+      "total_tokens": 305
+    },
+    {
+      "id": "tc071",
+      "output": "issue_refund",
+      "prompt_tokens": 304,
+      "completion_tokens": 3,
+      "total_tokens": 307
+    },
+    {
+      "id": "tc072",
+      "output": "view_plan",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    }
+  ]
+}

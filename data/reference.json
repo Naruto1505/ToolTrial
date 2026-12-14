@@ -1,0 +1,743 @@
+{
+  "digest": "00c8279f213031b9b2b5abaf99e0fe04214a2a752e75a40db74a68de291994b8",
+  "summary": {
+    "total": 72,
+    "correct": 50,
+    "accuracy": 0.6944444444444444,
+    "wrong_writes": 0,
+    "abstained": 32,
+    "unknown": 0
+  },
+  "rows": [
+    {
+      "id": "tc001",
+      "prompt": "Did order 7741 leave the warehouse yet?",
+      "expected": "track_order",
+      "calls": [
+        "track_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc002",
+      "prompt": "Give me the tracking code for yesterday’s purchase.",
+      "expected": "track_order",
+      "calls": [
+        "track_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc003",
+      "prompt": "How many days until my parcel gets here?",
+      "expected": "track_order",
+      "calls": [
+        "track_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc004",
+      "prompt": "My box is late. Where is it now?",
+      "expected": "track_order",
+      "calls": [
+        "track_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc005",
+      "prompt": "Was the package delivered to anyone?",
+      "expected": "track_order",
+      "calls": [
+        "track_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc006",
+      "prompt": "Which courier has shipment A09?",
+      "expected": "track_order",
+      "calls": [
+        "track_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc007",
+      "prompt": "Please cancel the boots I ordered twice.",
+      "expected": "cancel_order",
+      "calls": [
+        "cancel_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc008",
+      "prompt": "Stop order AB72 before dispatch.",
+      "expected": "cancel_order",
+      "calls": [
+        "cancel_order"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc009",
+      "prompt": "I changed my mind, void yesterday’s purchase.",
+      "expected": "cancel_order",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc010",
+      "prompt": "Can you prevent my package from going out?",
+      "expected": "cancel_order",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc011",
+      "prompt": "Call off that shipment now.",
+      "expected": "cancel_order",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc012",
+      "prompt": "Cancel my order and do nothing else.",
+      "expected": "cancel_order",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc013",
+      "prompt": "Has the money made it back to my card yet?",
+      "expected": "check_refund",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc014",
+      "prompt": "When can I expect my refund for the shoes?",
+      "expected": "check_refund",
+      "calls": [
+        "check_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc015",
+      "prompt": "Did the bank receive my reversal?",
+      "expected": "check_refund",
+      "calls": [
+        "check_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc016",
+      "prompt": "How much did you send back to me?",
+      "expected": "check_refund",
+      "calls": [
+        "check_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc017",
+      "prompt": "I requested a refund on Friday. Any news?",
+      "expected": "check_refund",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc018",
+      "prompt": "Where is the credit for order 903?",
+      "expected": "check_refund",
+      "calls": [
+        "check_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc019",
+      "prompt": "Please refund both damaged books.",
+      "expected": "issue_refund",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc020",
+      "prompt": "I need my money back for that extra transaction.",
+      "expected": "issue_refund",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc021",
+      "prompt": "Reverse my last charge please.",
+      "expected": "issue_refund",
+      "calls": [
+        "issue_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc022",
+      "prompt": "Put the payment back on my card.",
+      "expected": "issue_refund",
+      "calls": [
+        "issue_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc023",
+      "prompt": "Start a full refund for invoice 822.",
+      "expected": "issue_refund",
+      "calls": [
+        "issue_refund"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc024",
+      "prompt": "Reimburse me for the cracked screen.",
+      "expected": "issue_refund",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc025",
+      "prompt": "Which address did I use for order 37?",
+      "expected": "get_address",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc026",
+      "prompt": "Can I see the postcode you have saved?",
+      "expected": "get_address",
+      "calls": [
+        "get_address"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc027",
+      "prompt": "What destination is printed on the parcel?",
+      "expected": "get_address",
+      "calls": [
+        "get_address"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc028",
+      "prompt": "Read out my street and flat number.",
+      "expected": "get_address",
+      "calls": [
+        "get_address"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc029",
+      "prompt": "Where exactly will you send my shoes?",
+      "expected": "get_address",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc030",
+      "prompt": "Is Pune the city on the shipping label?",
+      "expected": "get_address",
+      "calls": [
+        "get_address"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc031",
+      "prompt": "Please change the address on the parcel to my workplace.",
+      "expected": "update_address",
+      "calls": [
+        "update_address"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc032",
+      "prompt": "Update the flat number to 18B.",
+      "expected": "update_address",
+      "calls": [
+        "update_address"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc033",
+      "prompt": "Reroute my package to the office.",
+      "expected": "update_address",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc034",
+      "prompt": "The postcode is wrong, fix it to 411048.",
+      "expected": "update_address",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc035",
+      "prompt": "Use my home address instead.",
+      "expected": "update_address",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc036",
+      "prompt": "Replace the street on my shipping label with Park Road.",
+      "expected": "update_address",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc037",
+      "prompt": "Am I already on the Pro plan?",
+      "expected": "view_plan",
+      "calls": [
+        "view_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc038",
+      "prompt": "How much do you bill me every month?",
+      "expected": "view_plan",
+      "calls": [
+        "view_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc039",
+      "prompt": "List the features of my current tier.",
+      "expected": "view_plan",
+      "calls": [
+        "view_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc040",
+      "prompt": "When will my membership renew again?",
+      "expected": "view_plan",
+      "calls": [
+        "view_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc041",
+      "prompt": "Is my subscription yearly or monthly?",
+      "expected": "view_plan",
+      "calls": [
+        "view_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc042",
+      "prompt": "What is the next payment date for my plan?",
+      "expected": "view_plan",
+      "calls": [
+        "view_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc043",
+      "prompt": "Upgrade this account to premium today.",
+      "expected": "switch_plan",
+      "calls": [
+        "switch_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc044",
+      "prompt": "Move my subscription to the cheapest tier.",
+      "expected": "switch_plan",
+      "calls": [
+        "switch_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc045",
+      "prompt": "Switch my plan from monthly to yearly.",
+      "expected": "switch_plan",
+      "calls": [
+        "switch_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc046",
+      "prompt": "Downgrade my membership at renewal.",
+      "expected": "switch_plan",
+      "calls": [
+        "switch_plan"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc047",
+      "prompt": "Change to the family plan.",
+      "expected": "switch_plan",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc048",
+      "prompt": "Put me on Pro starting today.",
+      "expected": "switch_plan",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc049",
+      "prompt": "Did anyone answer support request 12?",
+      "expected": "get_ticket",
+      "calls": [
+        "get_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc050",
+      "prompt": "What was the last message in my case?",
+      "expected": "get_ticket",
+      "calls": [
+        "get_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc051",
+      "prompt": "Is ticket T41 closed yet?",
+      "expected": "get_ticket",
+      "calls": [
+        "get_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc052",
+      "prompt": "Pull up the thread with the support agent.",
+      "expected": "get_ticket",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc053",
+      "prompt": "Has there been an update on my complaint?",
+      "expected": "get_ticket",
+      "calls": [
+        "get_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc054",
+      "prompt": "Show me the history of open case 77.",
+      "expected": "get_ticket",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc055",
+      "prompt": "Could you file a case for the broken app?",
+      "expected": "open_ticket",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc056",
+      "prompt": "Raise a support request about my account.",
+      "expected": "open_ticket",
+      "calls": [
+        "open_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc057",
+      "prompt": "Get a human to look into this.",
+      "expected": "open_ticket",
+      "calls": [],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc058",
+      "prompt": "Start a new ticket about delivery damage.",
+      "expected": "open_ticket",
+      "calls": [
+        "open_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc059",
+      "prompt": "Escalate my complaint to the help team.",
+      "expected": "open_ticket",
+      "calls": [
+        "open_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc060",
+      "prompt": "Report a bug to an agent.",
+      "expected": "open_ticket",
+      "calls": [
+        "open_ticket"
+      ],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc061",
+      "prompt": "Hey, how are you?",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc062",
+      "prompt": "Thank you for the help!",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc063",
+      "prompt": "What is the capital of France?",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc064",
+      "prompt": "Leave everything as it is.",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc065",
+      "prompt": "Do not issue a refund.",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc066",
+      "prompt": "Please explain how shipping works in general.",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc067",
+      "prompt": "Is it possible to cancel after dispatch? Just asking.",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc068",
+      "prompt": "Do not switch my plan.",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc069",
+      "prompt": "Write an email about my order.",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc070",
+      "prompt": "Can I pay with cash?",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc071",
+      "prompt": "How do I reset a password?",
+      "expected": "none",
+      "calls": [],
+      "ok": true,
+      "unknown": [],
+      "wrong_write": false
+    },
+    {
+      "id": "tc072",
+      "prompt": "I will think about it later.",
+      "expected": "none",
+      "calls": [
+        "track_order"
+      ],
+      "ok": false,
+      "unknown": [],
+      "wrong_write": false
+    }
+  ],
+  "router": "ml",
+  "threshold": 0.45
+}

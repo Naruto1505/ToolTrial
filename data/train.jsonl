@@ -1,0 +1,120 @@
+{"id": "tr001", "prompt": "Where is my parcel", "expected": "track_order"}
+{"id": "tr002", "prompt": "Can I get a tracking link", "expected": "track_order"}
+{"id": "tr003", "prompt": "When will my order arrive", "expected": "track_order"}
+{"id": "tr004", "prompt": "Has the package shipped yet", "expected": "track_order"}
+{"id": "tr005", "prompt": "Find the courier tracking ID", "expected": "track_order"}
+{"id": "tr006", "prompt": "Is delivery still on time", "expected": "track_order"}
+{"id": "tr007", "prompt": "Show me the latest shipping scan", "expected": "track_order"}
+{"id": "tr008", "prompt": "Is it out for delivery today", "expected": "track_order"}
+{"id": "tr009", "prompt": "Check the ETA on my purchase", "expected": "track_order"}
+{"id": "tr010", "prompt": "Which warehouse is my shipment at", "expected": "track_order"}
+{"id": "tr011", "prompt": "Cancel the order please", "expected": "cancel_order"}
+{"id": "tr012", "prompt": "I ordered the wrong size cancel it", "expected": "cancel_order"}
+{"id": "tr013", "prompt": "Stop my package from shipping", "expected": "cancel_order"}
+{"id": "tr014", "prompt": "Void this purchase now", "expected": "cancel_order"}
+{"id": "tr015", "prompt": "Please call off the delivery", "expected": "cancel_order"}
+{"id": "tr016", "prompt": "Cancel both items before they ship", "expected": "cancel_order"}
+{"id": "tr017", "prompt": "I no longer need the order stop it", "expected": "cancel_order"}
+{"id": "tr018", "prompt": "Cancel purchase 18", "expected": "cancel_order"}
+{"id": "tr019", "prompt": "Do not send this order to me", "expected": "cancel_order"}
+{"id": "tr020", "prompt": "Scrap the order I just placed", "expected": "cancel_order"}
+{"id": "tr021", "prompt": "Where is my refund", "expected": "check_refund"}
+{"id": "tr022", "prompt": "Has the refund been processed", "expected": "check_refund"}
+{"id": "tr023", "prompt": "I am waiting for my money back", "expected": "check_refund"}
+{"id": "tr024", "prompt": "Did you refund me yet", "expected": "check_refund"}
+{"id": "tr025", "prompt": "Check my refund progress", "expected": "check_refund"}
+{"id": "tr026", "prompt": "When will the credit appear", "expected": "check_refund"}
+{"id": "tr027", "prompt": "How much was refunded", "expected": "check_refund"}
+{"id": "tr028", "prompt": "Show the amount sent back to my bank", "expected": "check_refund"}
+{"id": "tr029", "prompt": "Has the reversal gone through", "expected": "check_refund"}
+{"id": "tr030", "prompt": "My refund is late", "expected": "check_refund"}
+{"id": "tr031", "prompt": "Refund my last order", "expected": "issue_refund"}
+{"id": "tr032", "prompt": "Give me my money back", "expected": "issue_refund"}
+{"id": "tr033", "prompt": "Please reverse the payment", "expected": "issue_refund"}
+{"id": "tr034", "prompt": "Refund the duplicate charge", "expected": "issue_refund"}
+{"id": "tr035", "prompt": "Send the money back to my bank", "expected": "issue_refund"}
+{"id": "tr036", "prompt": "I want a full refund", "expected": "issue_refund"}
+{"id": "tr037", "prompt": "Initiate a refund for my broken headphones", "expected": "issue_refund"}
+{"id": "tr038", "prompt": "Pay me back for the missing product", "expected": "issue_refund"}
+{"id": "tr039", "prompt": "Refund this to my card now", "expected": "issue_refund"}
+{"id": "tr040", "prompt": "Request a new refund for order 23", "expected": "issue_refund"}
+{"id": "tr041", "prompt": "What address is on the order", "expected": "get_address"}
+{"id": "tr042", "prompt": "Where are you sending it", "expected": "get_address"}
+{"id": "tr043", "prompt": "Show my shipping details", "expected": "get_address"}
+{"id": "tr044", "prompt": "Which house number is listed", "expected": "get_address"}
+{"id": "tr045", "prompt": "Read the saved destination", "expected": "get_address"}
+{"id": "tr046", "prompt": "Check the postcode on file", "expected": "get_address"}
+{"id": "tr047", "prompt": "What is the current delivery address", "expected": "get_address"}
+{"id": "tr048", "prompt": "Tell me the city on my shipping label", "expected": "get_address"}
+{"id": "tr049", "prompt": "Show the apartment number", "expected": "get_address"}
+{"id": "tr050", "prompt": "Confirm the street you have for me", "expected": "get_address"}
+{"id": "tr051", "prompt": "Change the shipping address", "expected": "update_address"}
+{"id": "tr052", "prompt": "Correct my postcode to 411001", "expected": "update_address"}
+{"id": "tr053", "prompt": "Use a new delivery address", "expected": "update_address"}
+{"id": "tr054", "prompt": "Redirect my order to the office", "expected": "update_address"}
+{"id": "tr055", "prompt": "Update the house number to 11", "expected": "update_address"}
+{"id": "tr056", "prompt": "Change the city on the order", "expected": "update_address"}
+{"id": "tr057", "prompt": "Replace the old shipping destination", "expected": "update_address"}
+{"id": "tr058", "prompt": "Send it to a different street", "expected": "update_address"}
+{"id": "tr059", "prompt": "Fix a typo in my address", "expected": "update_address"}
+{"id": "tr060", "prompt": "Add apartment 22 to the label", "expected": "update_address"}
+{"id": "tr061", "prompt": "Which plan am I on", "expected": "view_plan"}
+{"id": "tr062", "prompt": "How much am I paying a month", "expected": "view_plan"}
+{"id": "tr063", "prompt": "When does my subscription renew", "expected": "view_plan"}
+{"id": "tr064", "prompt": "Show my membership details", "expected": "view_plan"}
+{"id": "tr065", "prompt": "Is my plan annual", "expected": "view_plan"}
+{"id": "tr066", "prompt": "What does my subscription include", "expected": "view_plan"}
+{"id": "tr067", "prompt": "Tell me my next billing date", "expected": "view_plan"}
+{"id": "tr068", "prompt": "Check my current tier", "expected": "view_plan"}
+{"id": "tr069", "prompt": "Show the features on my plan", "expected": "view_plan"}
+{"id": "tr070", "prompt": "What is the price of my membership", "expected": "view_plan"}
+{"id": "tr071", "prompt": "Upgrade my subscription to pro", "expected": "switch_plan"}
+{"id": "tr072", "prompt": "Switch me to the free plan", "expected": "switch_plan"}
+{"id": "tr073", "prompt": "Move my membership up a tier", "expected": "switch_plan"}
+{"id": "tr074", "prompt": "Downgrade to basic", "expected": "switch_plan"}
+{"id": "tr075", "prompt": "I want to upgrade now", "expected": "switch_plan"}
+{"id": "tr076", "prompt": "Change my plan to premium", "expected": "switch_plan"}
+{"id": "tr077", "prompt": "Put me on a lower plan", "expected": "switch_plan"}
+{"id": "tr078", "prompt": "Move me to annual billing", "expected": "switch_plan"}
+{"id": "tr079", "prompt": "Switch to monthly payments", "expected": "switch_plan"}
+{"id": "tr080", "prompt": "Downgrade my subscription please", "expected": "switch_plan"}
+{"id": "tr081", "prompt": "What is the status of my support case", "expected": "get_ticket"}
+{"id": "tr082", "prompt": "Has anyone replied to ticket 42", "expected": "get_ticket"}
+{"id": "tr083", "prompt": "Show my previous conversation", "expected": "get_ticket"}
+{"id": "tr084", "prompt": "Read the last agent reply", "expected": "get_ticket"}
+{"id": "tr085", "prompt": "Where is my open ticket", "expected": "get_ticket"}
+{"id": "tr086", "prompt": "Find my support reference number", "expected": "get_ticket"}
+{"id": "tr087", "prompt": "Any updates on the complaint", "expected": "get_ticket"}
+{"id": "tr088", "prompt": "Is case 23 still active", "expected": "get_ticket"}
+{"id": "tr089", "prompt": "Check progress on my existing issue", "expected": "get_ticket"}
+{"id": "tr090", "prompt": "Has support responded yet", "expected": "get_ticket"}
+{"id": "tr091", "prompt": "Open a support ticket", "expected": "open_ticket"}
+{"id": "tr092", "prompt": "Create a new case", "expected": "open_ticket"}
+{"id": "tr093", "prompt": "I want to file a complaint", "expected": "open_ticket"}
+{"id": "tr094", "prompt": "Escalate this to a person", "expected": "open_ticket"}
+{"id": "tr095", "prompt": "Report my problem to support", "expected": "open_ticket"}
+{"id": "tr096", "prompt": "Start a ticket about the missing parts", "expected": "open_ticket"}
+{"id": "tr097", "prompt": "Raise an issue with customer care", "expected": "open_ticket"}
+{"id": "tr098", "prompt": "Connect me to a human agent", "expected": "open_ticket"}
+{"id": "tr099", "prompt": "Log a new complaint please", "expected": "open_ticket"}
+{"id": "tr100", "prompt": "Send my problem to the help desk", "expected": "open_ticket"}
+{"id": "tr101", "prompt": "Hello there", "expected": "none"}
+{"id": "tr102", "prompt": "What is the weather today", "expected": "none"}
+{"id": "tr103", "prompt": "Thanks that helps", "expected": "none"}
+{"id": "tr104", "prompt": "Good morning", "expected": "none"}
+{"id": "tr105", "prompt": "Who are you", "expected": "none"}
+{"id": "tr106", "prompt": "Tell me a funny story", "expected": "none"}
+{"id": "tr107", "prompt": "I need help", "expected": "none"}
+{"id": "tr108", "prompt": "What can you do", "expected": "none"}
+{"id": "tr109", "prompt": "Do nothing", "expected": "none"}
+{"id": "tr110", "prompt": "Never mind", "expected": "none"}
+{"id": "tr111", "prompt": "No action needed", "expected": "none"}
+{"id": "tr112", "prompt": "How do refunds work in general", "expected": "none"}
+{"id": "tr113", "prompt": "Explain the cancellation policy", "expected": "none"}
+{"id": "tr114", "prompt": "What is a subscription", "expected": "none"}
+{"id": "tr115", "prompt": "Can I change an address in theory", "expected": "none"}
+{"id": "tr116", "prompt": "Do not cancel it", "expected": "none"}
+{"id": "tr117", "prompt": "I am just looking", "expected": "none"}
+{"id": "tr118", "prompt": "Goodbye", "expected": "none"}
+{"id": "tr119", "prompt": "Write a poem", "expected": "none"}
+{"id": "tr120", "prompt": "I am not sure what to do", "expected": "none"}

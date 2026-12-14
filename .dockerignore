@@ -1,0 +1,26 @@
+# Only files required by the runtime image enter the build context.
+**
+!Dockerfile
+!requirements.txt
+!tooltrial/__init__.py
+!tooltrial/__main__.py
+!tooltrial/core.py
+!tooltrial/dashboard.html
+!tooltrial/gguf.py
+!tooltrial/history.py
+!tooltrial/runs.py
+!tooltrial/service.py
+!tooltrial/telemetry.py
+!data/cases.jsonl
+!data/catalog.json
+!data/challenge.jsonl
+!data/reference.json
+!data/train.jsonl
+!evidence/qwen-challenge.json
+!evidence/qwen-challenge.jsonl
+!evidence/qwen-few-challenge.json
+!evidence/qwen-few-challenge.jsonl
+!evidence/qwen-few-standard.json
+!evidence/qwen-few-standard.jsonl
+!evidence/qwen-standard.json
+!evidence/qwen-standard.jsonl

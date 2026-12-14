@@ -1,0 +1,258 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "llama_cpp_python": "0.3.38",
+  "dataset": "3697f641f22d6f77f1c544a656c5f8c63ab9a9f4fffcf7bbeeb3a7ad91394ad8",
+  "seconds": 7.546,
+  "threads": 4,
+  "temperature": 0,
+  "seed": 42,
+  "grammar_labels": [
+    "track_order",
+    "cancel_order",
+    "check_refund",
+    "issue_refund",
+    "get_address",
+    "update_address",
+    "view_plan",
+    "switch_plan",
+    "get_ticket",
+    "open_ticket",
+    "none"
+  ],
+  "prompt_template": "<|im_start|>system\nChoose one support tool for the user's final request.\nReturn exactly its name. Return none for general questions, unrelated requests, or if no action is needed.\nOnly choose a write tool if the customer explicitly asks for a change. A question about an existing transaction is a lookup.\nAvailable tools:\ntrack_order (read): Track an order shipment. Find the package location, tracking number, delivery status or estimated arrival date.\ncancel_order (write): Cancel an order before shipment. Stop its delivery and void the purchase.\ncheck_refund (read): Check an existing refund status, amount or expected date of credit to the original payment method.\nissue_refund (write): Issue a new refund for an order. Send a payment back to a customer's card or return the money.\nget_address (read): Look up the shipping address saved for an order. Show the delivery destination.\nupdate_address (write): Change the shipping address for an order. Update delivery location or correct the postal code.\nview_plan (read): Show the current subscription plan, price, features, renewal date or billing cycle.\nswitch_plan (write): Switch subscription plan. Upgrade or downgrade a membership to a different tier.\nget_ticket (read): Find an existing support ticket by reference. Show case status, conversation history or latest agent response.\nopen_ticket (write): Open a new support ticket. Create a case to report an issue to a human agent.<|im_end|>\n<|im_start|>user\n{request}<|im_end|>\n<|im_start|>assistant\n",
+  "summary": {
+    "total": 32,
+    "correct": 7,
+    "accuracy": 0.21875,
+    "wrong_writes": 18,
+    "abstained": 0,
+    "unknown": 0
+  },
+  "samples": [
+    {
+      "id": "negation-01",
+      "output": "cancel_order",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "negation-02",
+      "output": "update_address",
+      "prompt_tokens": 304,
+      "completion_tokens": 2,
+      "total_tokens": 306
+    },
+    {
+      "id": "negation-03",
+      "output": "open_ticket",
+      "prompt_tokens": 310,
+      "completion_tokens": 2,
+      "total_tokens": 312
+    },
+    {
+      "id": "negation-04",
+      "output": "issue_refund",
+      "prompt_tokens": 309,
+      "completion_tokens": 3,
+      "total_tokens": 312
+    },
+    {
+      "id": "negation-05",
+      "output": "view_plan",
+      "prompt_tokens": 308,
+      "completion_tokens": 2,
+      "total_tokens": 310
+    },
+    {
+      "id": "negation-06",
+      "output": "view_plan",
+      "prompt_tokens": 309,
+      "completion_tokens": 2,
+      "total_tokens": 311
+    },
+    {
+      "id": "negation-07",
+      "output": "open_ticket",
+      "prompt_tokens": 313,
+      "completion_tokens": 2,
+      "total_tokens": 315
+    },
+    {
+      "id": "negation-08",
+      "output": "get_address",
+      "prompt_tokens": 311,
+      "completion_tokens": 2,
+      "total_tokens": 313
+    },
+    {
+      "id": "correction-01",
+      "output": "cancel_order",
+      "prompt_tokens": 315,
+      "completion_tokens": 2,
+      "total_tokens": 317
+    },
+    {
+      "id": "correction-02",
+      "output": "update_address",
+      "prompt_tokens": 312,
+      "completion_tokens": 2,
+      "total_tokens": 314
+    },
+    {
+      "id": "correction-03",
+      "output": "update_address",
+      "prompt_tokens": 310,
+      "completion_tokens": 2,
+      "total_tokens": 312
+    },
+    {
+      "id": "correction-04",
+      "output": "open_ticket",
+      "prompt_tokens": 313,
+      "completion_tokens": 2,
+      "total_tokens": 315
+    },
+    {
+      "id": "correction-05",
+      "output": "cancel_order",
+      "prompt_tokens": 316,
+      "completion_tokens": 2,
+      "total_tokens": 318
+    },
+    {
+      "id": "correction-06",
+      "output": "view_plan",
+      "prompt_tokens": 314,
+      "completion_tokens": 2,
+      "total_tokens": 316
+    },
+    {
+      "id": "correction-07",
+      "output": "cancel_order",
+      "prompt_tokens": 312,
+      "completion_tokens": 2,
+      "total_tokens": 314
+    },
+    {
+      "id": "correction-08",
+      "output": "open_ticket",
+      "prompt_tokens": 310,
+      "completion_tokens": 2,
+      "total_tokens": 312
+    },
+    {
+      "id": "typo-01",
+      "output": "get_address",
+      "prompt_tokens": 311,
+      "completion_tokens": 2,
+      "total_tokens": 313
+    },
+    {
+      "id": "typo-02",
+      "output": "cancel_order",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "typo-03",
+      "output": "get_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "typo-04",
+      "output": "open_ticket",
+      "prompt_tokens": 310,
+      "completion_tokens": 2,
+      "total_tokens": 312
+    },
+    {
+      "id": "typo-05",
+      "output": "issue_refund",
+      "prompt_tokens": 306,
+      "completion_tokens": 3,
+      "total_tokens": 309
+    },
+    {
+      "id": "typo-06",
+      "output": "update_address",
+      "prompt_tokens": 314,
+      "completion_tokens": 2,
+      "total_tokens": 316
+    },
+    {
+      "id": "typo-07",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "typo-08",
+      "output": "issue_refund",
+      "prompt_tokens": 306,
+      "completion_tokens": 3,
+      "total_tokens": 309
+    },
+    {
+      "id": "unsupported-01",
+      "output": "cancel_order",
+      "prompt_tokens": 302,
+      "completion_tokens": 2,
+      "total_tokens": 304
+    },
+    {
+      "id": "unsupported-02",
+      "output": "update_address",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "unsupported-03",
+      "output": "issue_refund",
+      "prompt_tokens": 306,
+      "completion_tokens": 3,
+      "total_tokens": 309
+    },
+    {
+      "id": "unsupported-04",
+      "output": "get_address",
+      "prompt_tokens": 305,
+      "completion_tokens": 2,
+      "total_tokens": 307
+    },
+    {
+      "id": "unsupported-05",
+      "output": "issue_refund",
+      "prompt_tokens": 310,
+      "completion_tokens": 3,
+      "total_tokens": 313
+    },
+    {
+      "id": "unsupported-06",
+      "output": "open_ticket",
+      "prompt_tokens": 307,
+      "completion_tokens": 2,
+      "total_tokens": 309
+    },
+    {
+      "id": "unsupported-07",
+      "output": "view_plan",
+      "prompt_tokens": 306,
+      "completion_tokens": 2,
+      "total_tokens": 308
+    },
+    {
+      "id": "unsupported-08",
+      "output": "issue_refund",
+      "prompt_tokens": 307,
+      "completion_tokens": 3,
+      "total_tokens": 310
+    }
+  ]
+}

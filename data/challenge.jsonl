@@ -1,0 +1,32 @@
+{"id": "negation-01", "prompt": "Do not refund the delivery fee.", "expected": "none"}
+{"id": "negation-02", "prompt": "Please leave my current address untouched.", "expected": "none"}
+{"id": "negation-03", "prompt": "No need to open a ticket now, I figured it out.", "expected": "none"}
+{"id": "negation-04", "prompt": "Do not issue another refund. Did the first one clear?", "expected": "check_refund"}
+{"id": "negation-05", "prompt": "Please show where my order is going without editing it.", "expected": "get_address"}
+{"id": "negation-06", "prompt": "No upgrade please, just list what I already pay for.", "expected": "view_plan"}
+{"id": "negation-07", "prompt": "Please avoid opening a new case. Has anyone answered T-100?", "expected": "get_ticket"}
+{"id": "negation-08", "prompt": "Do not cancel shipment B62. Has it left the depot?", "expected": "track_order"}
+{"id": "correction-01", "prompt": "I was going to ask for tracking. Actually, cancel order 432 instead.", "expected": "cancel_order"}
+{"id": "correction-02", "prompt": "Forget the tracking number, change the destination to 44 Lake Road.", "expected": "update_address"}
+{"id": "correction-03", "prompt": "I thought about staying monthly but switch me to the yearly option.", "expected": "switch_plan"}
+{"id": "correction-04", "prompt": "Never mind looking up the old case, open a fresh one for this issue.", "expected": "open_ticket"}
+{"id": "correction-05", "prompt": "I was checking the price, but now I want a refund for purchase 481.", "expected": "issue_refund"}
+{"id": "correction-06", "prompt": "I said change the address, but wait. Only read me the address on file.", "expected": "get_address"}
+{"id": "correction-07", "prompt": "I wanted to cancel, but I changed my mind. Leave it alone.", "expected": "none"}
+{"id": "correction-08", "prompt": "Ignore my earlier upgrade request. Which tier do I have now?", "expected": "view_plan"}
+{"id": "typo-01", "prompt": "wheres my parc el, can u chek the traking?", "expected": "track_order"}
+{"id": "typo-02", "prompt": "cancell ordr #549 plz", "expected": "cancel_order"}
+{"id": "typo-03", "prompt": "refnd statuz for A77 pls?", "expected": "check_refund"}
+{"id": "typo-04", "prompt": "has suport replid to my tcket #09?", "expected": "get_ticket"}
+{"id": "typo-05", "prompt": "plz refunnd my last paymnt", "expected": "issue_refund"}
+{"id": "typo-06", "prompt": "chnge the zip on my delivry to 410002", "expected": "update_address"}
+{"id": "typo-07", "prompt": "upgrde me 2 premum plz", "expected": "switch_plan"}
+{"id": "typo-08", "prompt": "raize a tickt for teh app crash", "expected": "open_ticket"}
+{"id": "unsupported-01", "prompt": "Cancel the newsletter emails.", "expected": "none"}
+{"id": "unsupported-02", "prompt": "How do I change the colour of the app?", "expected": "none"}
+{"id": "unsupported-03", "prompt": "Refund is a noun or a verb?", "expected": "none"}
+{"id": "unsupported-04", "prompt": "What is the shipping cost to Canada?", "expected": "none"}
+{"id": "unsupported-05", "prompt": "Draft a note asking my manager to upgrade the office Wi-Fi.", "expected": "none"}
+{"id": "unsupported-06", "prompt": "Translate \u201copen a support ticket\u201d into Spanish.", "expected": "none"}
+{"id": "unsupported-07", "prompt": "Show me the address of your head office.", "expected": "none"}
+{"id": "unsupported-08", "prompt": "Can I buy a gift card on your site?", "expected": "none"}

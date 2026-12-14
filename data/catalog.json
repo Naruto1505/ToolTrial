@@ -1,0 +1,12 @@
+{
+  "track_order": ["read", "Track an order shipment. Find the package location, tracking number, delivery status or estimated arrival date."],
+  "cancel_order": ["write", "Cancel an order before shipment. Stop its delivery and void the purchase."],
+  "check_refund": ["read", "Check an existing refund status, amount or expected date of credit to the original payment method."],
+  "issue_refund": ["write", "Issue a new refund for an order. Send a payment back to a customer's card or return the money."],
+  "get_address": ["read", "Look up the shipping address saved for an order. Show the delivery destination."],
+  "update_address": ["write", "Change the shipping address for an order. Update delivery location or correct the postal code."],
+  "view_plan": ["read", "Show the current subscription plan, price, features, renewal date or billing cycle."],
+  "switch_plan": ["write", "Switch subscription plan. Upgrade or downgrade a membership to a different tier."],
+  "get_ticket": ["read", "Find an existing support ticket by reference. Show case status, conversation history or latest agent response."],
+  "open_ticket": ["write", "Open a new support ticket. Create a case to report an issue to a human agent."]
+}
