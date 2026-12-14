@@ -238,18 +238,21 @@ const mark = (color: string, label: string) => (
 );
 export function Overview({
   d,
+  chart,
   config: c,
   filter,
   choose,
   help,
 }: {
   d: Comparison;
+  chart?: import("./api").Chart;
   config: Config;
   filter: (key: Filter) => void;
   choose: (m: Method) => void;
   help: () => void;
 }) {
   const { a, b } = d;
+  const identical = d.rows.filter(r => r.stable && r.old === r.call).length;
   const delta = (n: number) => (n > 0 ? "+" + n : String(n));
   const stats: [
     Filter,
@@ -300,7 +303,7 @@ export function Overview({
   const groups: [Filter, string, string, number][] = [
     ["fixed", "green", "Fixed", d.fixed],
     ["reg", "bad", "Regressed", d.reg],
-    ["stable", "track", "Stable", d.stable],
+    ["stable", "track", "Stable grade", d.stable],
   ];
   return (
     <>
@@ -344,7 +347,7 @@ export function Overview({
           </div>
           <div className="plot">
             {methods.map((m) => {
-              const r = run(c.suite, m, c.threshold);
+              const r = chart ? chart[m] : run(c.suite, m, c.threshold);
               return (
                 <button
                   key={m}
@@ -381,7 +384,7 @@ export function Overview({
             </button>
           </div>
           <div className="ringBlock">
-            <div className="ring">
+            <div className="decisionRing">
               <svg
                 viewBox="0 0 120 120"
                 fill="none"
@@ -422,6 +425,10 @@ export function Overview({
               ))}
             </div>
           </div>
+          <p className="small stableNote">
+            Stable grade · {identical} identical predictions, {d.stable - identical} changed
+            without a fix or regression.
+          </p>
           <div className="row bottom">
             <span>Correct decisions</span>
             <b className={b.correct >= a.correct ? "green" : "bad"}>

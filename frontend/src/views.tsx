@@ -2,8 +2,6 @@ import { useState } from "react";
 import { Search, Trash2, History, Save } from "lucide-react";
 import { Range, Select, Table } from "./components";
 import {
-  rank,
-  choose,
   filters,
   catalog,
   datasets,
@@ -22,17 +20,22 @@ export const examples = [
 ];
 export function Playground({
   request,
+  result,
+  connected,
+  failed,
   set,
   config,
   update,
 }: {
   request: string;
+  result?: import("./api").Prediction;
+  connected: boolean;
+  failed: boolean;
   set: (s: string) => void;
   config: Config;
   update: (c: Config) => void;
 }) {
-  const q = rank(request),
-    prediction = choose(q, config.threshold);
+  const q = result, prediction = q?.prediction ?? "none";
   return (
     <>
       <div className="split">
@@ -64,10 +67,12 @@ export function Playground({
         <section className="box pad" aria-live="polite">
           {!request.trim() ? (
             <div className="empty">Enter a request.</div>
+          ) : !q ? (
+            <div className="empty">{failed ? "Python prediction unavailable." : "Waiting for Python prediction…"}</div>
           ) : (
             <div className="stack">
               <div className="row">
-                <h2>Classifier decision</h2>
+                <h2>Classifier decision · {connected ? "Python" : "Browser"}</h2>
                 <span
                   className={
                     "chip " +
@@ -84,7 +89,7 @@ export function Playground({
                 <p className="subtitle">
                   {prediction !== q.scores[0].name
                     ? "Top score below threshold."
-                    : "No action runs."}
+                    : prediction === "none" ? "The classifier selected no tool." : "No action runs."}
                 </p>
               </div>
               <h3>Top model scores</h3>
@@ -113,9 +118,9 @@ export function Playground({
       <section className="box pad">
         <h2>What runs here?</h2>
         <p className="subtitle">
-          Both classifiers use browser-side calculations. Qwen decisions are
-          recorded for the benchmark only. No request is sent to a model
-          provider.
+          {connected ? "FastAPI receives your request for Python classification and catalog search."
+            : "Classification and catalog search run in this browser."}
+          {" "}Qwen is a recorded benchmark replay only. No tool executes.
         </p>
       </section>
     </>
@@ -226,6 +231,11 @@ export function Datasets({
         <SearchBox query={q} set={search} />
         <span className="tag">{rows.length} results</span>
       </div>
+      <div className="dataRow dataHead">
+        <span>{kind === "tools" ? "Tool" : "Case ID"}</span>
+        <span>{kind === "tools" ? "Description" : "Request"}</span>
+        <span>{kind === "tools" ? "Action" : "Expected tool"}</span>
+      </div>
       {rows.map((r) => (
         <div key={r.id} className="dataRow">
           <code className="muted">{r.id}</code>
@@ -239,7 +249,7 @@ export function Datasets({
     </section>
   );
 }
-export function Summary({ d, save }: { d: Comparison; save: () => void }) {
+export function Summary({ d, save, disabled }: { d: Comparison; save: () => void; disabled?: boolean }) {
   return (
     <section className="box pad stack">
       <div className="row wrap">
@@ -263,7 +273,7 @@ export function Summary({ d, save }: { d: Comparison; save: () => void }) {
           {d.fixed} fixed · {d.lost} lost correct · {d.newWrite} new wrong
           writes
         </span>
-        <button className="btn" onClick={save}>
+        <button className="btn" disabled={disabled} onClick={save}>
           <Save size={16} />
           Save comparison
         </button>
@@ -271,23 +281,26 @@ export function Summary({ d, save }: { d: Comparison; save: () => void }) {
     </section>
   );
 }
-export function Recent({
+export function Recent<T extends Saved>({
   saved,
   restore,
   remove,
+  refresh,
 }: {
-  saved: Saved[];
-  restore: (s: Saved) => void;
-  remove: (i: number) => void;
+  saved: T[];
+  restore: (s: T) => void;
+  remove?: (i: number) => void;
+  refresh?: () => void;
 }) {
   return (
     <section className="box table">
       <div className="row head">
         <h2>Saved comparisons</h2>
-        <small>This browser only</small>
+        {refresh ? <button className="textlink" onClick={refresh}>Server history · Refresh</button>
+          : <small>This browser only</small>}
       </div>
       {saved.map((s, i) => (
-        <div className="row under" key={s.at}>
+        <div className="row under" key={s.at + "-" + i}>
           <button onClick={() => restore(s)}>
             <History size={17} />
             <span>
@@ -298,13 +311,13 @@ export function Recent({
               </small>
             </span>
           </button>
-          <button
+          {remove && <button
             className="ic"
             aria-label="Remove comparison"
             onClick={() => remove(i)}
           >
             <Trash2 size={16} />
-          </button>
+          </button>}
         </div>
       ))}
       {!saved.length && (

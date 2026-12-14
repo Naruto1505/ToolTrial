@@ -8,6 +8,12 @@ This request asks about an existing refund. Both the catalog search and the trai
 
 [Watch the 48-second demo](docs/ToolTrial-demo.mp4) · [Review the experiment](docs/experiment.md)
 
+## React dashboard
+
+Open [the React workspace](frontend/README.md) for setup and [the full-stack verification report](docs/tt-002f-verification.md) for test results. Start Vite with `npm.cmd run dev` from `frontend` using a compatible Node version. Browser mode evaluates the embedded benchmark and keeps comparison settings in this browser. For connected operation, start FastAPI on loopback port 8011 and select **Local session → Connected mode** at the bottom of the sidebar. On mobile, open the sidebar first.
+
+Connected mode sends Playground input to FastAPI. Only explicit benchmark saves create history records. Each comparison links two stored runs and can be restored after a restart. The original dashboard and portable HTML remain available. Qwen results always replay recorded decisions.
+
 ## New in v2
 
 Open **ToolTrial.html** directly for a zero-install demo. Choose **Qwen · zero examples**, then **Qwen · 11 examples**. Switch from Standard to Challenge to see how the result changes on typos, corrections, negations and unsupported requests. The browser replays actual CPU model outputs. New text in the request box runs browser-side search and classification only.

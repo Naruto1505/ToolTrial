@@ -9,7 +9,7 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
 from .core import FLOOR, ROOT, WRITE, Decision
-from .runs import Suite, api, replay
+from .runs import Suite, api, comparisons, replay
 from .runs import engine as lab
 
 
@@ -41,6 +41,7 @@ def render(engine, live=False):
 
 app = FastAPI(title="ToolTrial", version="2.0.0")
 app.include_router(api)
+app.include_router(comparisons)
 mcp = FastMCP("ToolTrial")
 Threshold = Annotated[float, Field(ge=FLOOR, le=1)]
 Prompt = Annotated[str, Field(min_length=1, max_length=1000, pattern=r"\S")]

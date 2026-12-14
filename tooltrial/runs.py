@@ -2,7 +2,7 @@
 
 import json
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, get_args
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -40,6 +40,12 @@ def replay(lab, router):
     return report
 
 
+def evaluate_router(lab, router, threshold):
+    if router in ("search", "ml"):
+        return lab.evaluate(router, WRITE if threshold is None else threshold)
+    return replay(lab, router)
+
+
 class RunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     suite: Suite = "standard"
@@ -62,11 +68,7 @@ def create_run(request: RunRequest):
         if threshold is not None:
             root.set_attribute("tooltrial.threshold", threshold)
         with tracer.start_as_current_span("tooltrial.score") as span:
-            report = (
-                lab.evaluate(request.router, request.threshold)
-                if request.router in ("search", "ml")
-                else replay(lab, request.router)
-            )
+            report = evaluate_router(lab, request.router, request.threshold)
             span.set_attributes(
                 {"tooltrial." + k: v for k, v in report["summary"].items()}
             )
@@ -104,3 +106,99 @@ def detail(run_id: str):
         return history.get(run_id)
     except KeyError as exc:
         raise HTTPException(404, "Run not found") from exc
+
+
+comparisons = APIRouter()
+Method = Literal["search", "base", "ml", "qwen", "qwen-few"]
+
+
+class ComparisonRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    suite: Suite
+    digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    before: Method
+    after: Method
+    threshold: float = Field(strict=True, ge=FLOOR, le=1, multiple_of=0.01)
+
+
+class SaveRequest(ComparisonRequest):
+    id: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+@comparisons.get("/capabilities")
+def capabilities():
+    return {
+        "version": 1,
+        "suites": {s: engine(s).digest for s in get_args(Suite)},
+        "routers": get_args(Router),
+        "backend": history.backend,
+    }
+
+
+def evaluate_pair(req):
+    lab = engine(req.suite)
+    if lab.digest != req.digest:
+        raise HTTPException(409, "Dataset mismatch")
+    if req.before == req.after:
+        raise HTTPException(422, "Select two different methods")
+    reports = {}
+    for method in get_args(Method):
+        router = "ml" if method == "base" else method
+        threshold = None
+        if router == "ml":
+            threshold = FLOOR if method == "base" else req.threshold
+        with tracer.start_as_current_span("tooltrial.score") as span:
+            report = evaluate_router(lab, router, threshold)
+            span.set_attributes({"tooltrial.method": method, "tooltrial.suite": req.suite,
+                                 "tooltrial.correct": report["summary"]["correct"]})
+        reports[method] = router, threshold, report
+    chart = {m: report["summary"] for m, (_, _, report) in reports.items()}
+    return chart, [reports[req.before], reports[req.after]]
+
+
+def result(metadata, a, b):
+    if a["digest"] != b["digest"] or a["digest"] != metadata["config"]["digest"]:
+        raise HTTPException(409, "Run datasets differ")
+    return {**metadata, "a": a, "b": b, "changes": history.changes(a, b)}
+
+
+@comparisons.post("/comparisons/preview")
+def preview(req: ComparisonRequest):
+    with tracer.start_as_current_span("tooltrial.preview"):
+        chart, (a, b) = evaluate_pair(req)
+        return result({"config": req.model_dump(), "chart": chart}, a[2], b[2])
+
+
+@comparisons.get("/comparisons")
+def recent():
+    return history.pairs()
+
+
+@comparisons.get("/comparisons/{key}")
+def restore(key: str):
+    records = history.pairs(key)
+    if not records:
+        raise HTTPException(404, "Comparison not found")
+    pair = records[0]
+    config = pair["config"]
+    if engine(config["suite"]).digest != config["digest"]:
+        raise HTTPException(409, "Stored dataset differs")
+    return result(pair, history.get(pair["baseline"]), history.get(pair["candidate"]))
+
+
+@comparisons.post("/comparisons")
+def persist(req: SaveRequest):
+    with tracer.start_as_current_span("tooltrial.comparison") as root:
+        root.set_attributes({"tooltrial.comparison_id": req.id, "tooltrial.digest": req.digest})
+        chart, pair = evaluate_pair(req)
+        with tracer.start_as_current_span("tooltrial.persist") as span:
+            span.set_attribute("tooltrial.backend", history.backend)
+            try:
+                history.save_pair(req.id, req.model_dump(exclude={"id"}), chart, pair,
+                                  format(root.get_span_context().trace_id, "032x"))
+            except ValueError as exc:
+                raise HTTPException(409, "Comparison or dataset conflict") from exc
+        saved = restore(req.id)
+        root.set_attributes({"tooltrial.baseline_id": saved["baseline"],
+                             "tooltrial.candidate_id": saved["candidate"]})
+        return saved

@@ -1,3 +1,5 @@
+import { useServer } from "./useServer";
+import { probability, type ServerEntry } from "./api";
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
@@ -65,7 +67,7 @@ const icons = [
 ];
 const descriptions = [
   "",
-  "Test a request with the local classifier. No actions are executed.",
+  "",
   "Inspect individual decisions and review changes against a baseline.",
   "Compare two configurations and revisit saved results.",
   "Explore the synthetic prompts, labels and available tools.",
@@ -123,9 +125,30 @@ export default function App() {
     });
   const [saved, setSaved] = useState(loadHistory),
     [message, say] = useState(""),
-    [dialog, show] = useState<"guide" | "run" | Decision | null>(null),
+    [dialog, show] = useState<"guide" | "mode" | "run" | Decision | null>(null),
     [draft, setDraft] = useState(initial);
-  const d = compare(config);
+  function restoreServer(entry: ServerEntry) {
+    const {suite, before, after, threshold} = entry;
+    setConfig({suite, before, after, threshold});
+    server.restore(entry.id);
+    go("Experiments");
+  }
+  const server = useServer(config, page, request, entry => {
+    restoreServer(entry);
+    say("Comparison saved on server");
+  });
+  const connected = server.active;
+  const source = connected ? "FastAPI" : "Browser";
+  const d = connected ? server.comparison?.d : compare(config);
+  const local = !connected && page === "Playground" && request.trim() ? rank(request) : null;
+  const prediction = local ? {...local, prediction:choose(local,config.threshold)} : server.prediction;
+  const blocked = connected && (!server.backend || server.saving || !!server.pending);
+  function mode(next:boolean) {
+    server.switchMode(next);
+    setOpen(false);
+    show(null);
+    say("");
+  }
   useEffect(() => {
     document.documentElement.classList.toggle("light", light);
     try {
@@ -155,6 +178,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }
   function update(c: Config) {
+    server.restore(undefined);
     setConfig(c);
     setFilter("all");
   }
@@ -168,6 +192,13 @@ export default function App() {
     }
   }
   function save(c: Config) {
+    if (connected) {
+      if (!blocked) {
+        show(null);
+        void server.save(c);
+      }
+      return;
+    }
     update(c);
     go("Experiments");
     remember(
@@ -189,14 +220,16 @@ export default function App() {
         : page === "Playground"
           ? {
               request,
-              threshold: config.threshold / 100,
-              proposal: request.trim()
-                ? choose(rank(request), config.threshold)
-                : null,
+              source,
+              threshold: probability(config.threshold),
+              proposal: prediction?.prediction ?? null,
             }
           : {
               suite: config.suite,
               digest: datasets[config.suite].digest,
+              source,
+              recordedQwen: [config.before,config.after].some(m=>m==="qwen" || m==="few"),
+              savedComparison: server.comparison?.saved,
               synthetic: true,
               baseline: title(config.before, config.threshold),
               candidate: title(config.after, config.threshold),
@@ -253,12 +286,14 @@ export default function App() {
             <BookOpen size={17} />
             <span className="hide">Quick guide</span>
           </button>
-          <div className="footinfo">
-            <span className="dot" />
-            <div className="hide">
-              Local session<small>Browser only</small>
-            </div>
-          </div>
+          <button className="footinfo" aria-label="Session mode" title={server.status}
+            disabled={server.saving} onClick={()=>{setOpen(false);show("mode");}}>
+            <span className={"dot " + (server.error ? "failed" : connected && !server.backend ? "wait" : "")} />
+            <span className="hide">
+              {connected ? server.status : "Local session"}
+              <small>{server.backend ? "FastAPI · " + server.backend : connected ? "Change mode" : "Browser only"}</small>
+            </span>
+          </button>
         </div>
       </aside>
       <div className="app">
@@ -282,7 +317,8 @@ export default function App() {
             <strong>{page}</strong>
           </div>
           <div className="flex">
-            <button aria-label="Export JSON" onClick={download}>
+            <button aria-label="Export JSON" onClick={download}
+              disabled={page==="Playground" ? !prediction : page!=="Datasets" && !d}>
               <Download size={17} />
               <span className="desktopText">Export JSON</span>
             </button>
@@ -297,13 +333,29 @@ export default function App() {
           </div>
         </header>
         <main>
+          {connected && <div className="sessionNotice row wrap small" role="status">
+            <span>{server.status}{server.backend && " · FastAPI · " + server.backend}
+              {server.error && " · " + server.error.message}
+              {server.saving ? " · Saving comparison…" : server.pending
+                ? " · Save unconfirmed (" + server.pending.config.suite + "). Check server history before dismissing the retry." : ""}
+            </span>
+            {server.error && <button className="btn" onClick={()=>mode(true)}>Retry connection</button>}
+            {server.pending && server.backend && !server.saving &&
+              <>
+                <button className="btn" onClick={()=>server.save(server.pending!.config)}>Retry save</button>
+                <button className="textlink" onClick={server.clearPending}>Dismiss retry</button>
+              </>}
+            <button className="textlink" disabled={server.saving} onClick={()=>mode(false)}>Use browser mode</button>
+          </div>}
           <div className="row heading">
             <div>
               <h1>{page}</h1>
               <p className="subtitle">
-                {descriptions[tabs.indexOf(page)] ||
+                {page === "Playground" ? (connected
+                  ? "Send requests to FastAPI for Python predictions. No tools execute."
+                  : "Test a request in this browser. No tools execute.") : descriptions[tabs.indexOf(page)] ||
                   "Compare tool selection across " +
-                    d.b.total +
+                    datasets[config.suite].cases.length +
                     " synthetic support requests."}
               </p>
             </div>
@@ -326,7 +378,7 @@ export default function App() {
                   )}
                   {page !== "Datasets" && (
                     <button
-                      className="btn primary"
+                      className="btn primary" disabled={blocked}
                       onClick={() => {
                         setDraft(config);
                         show("run");
@@ -344,8 +396,13 @@ export default function App() {
             {page !== "Datasets" && page !== "Playground" && (
               <Pair config={config} update={update} />
             )}
-            {page === "Overview" && (
+            {page !== "Playground" && page !== "Datasets" && <>
+              <small>Qwen uses recorded outputs only · {source} {server.error ? "evaluation unavailable" : connected && !d ? "evaluation pending" : "evaluation"}</small>
+              {!d && !server.error && <div className="empty">Loading comparison…</div>}
+            </>}
+            {page === "Overview" && d && (
               <Overview
+                chart={server.comparison?.chart}
                 d={d}
                 config={config}
                 help={() => show("guide")}
@@ -359,10 +416,10 @@ export default function App() {
                 }
               />
             )}
-            {page === "Experiments" && (
-              <Summary d={d} save={() => save(config)} />
+            {page === "Experiments" && d && (
+              <Summary disabled={blocked} d={d} save={() => save(config)} />
             )}
-            {(page === "Overview" || page === "Experiments") && (
+            {(page === "Overview" || page === "Experiments") && d && (
               <section className="box table">
                 <div className="head row">
                   <div className="flex">
@@ -384,7 +441,11 @@ export default function App() {
                 />
               </section>
             )}
-            {page === "Experiments" && (
+            {page === "Experiments" && connected && server.backend && (
+              server.entries ? <Recent saved={server.entries} refresh={server.refresh}
+                restore={restoreServer} /> : <div className="empty">Loading server history…</div>
+            )}
+            {page === "Experiments" && !connected && (
               <Recent
                 saved={saved}
                 restore={(s) => {
@@ -399,7 +460,7 @@ export default function App() {
                 }
               />
             )}
-            {page === "Evaluations" && (
+            {page === "Evaluations" && d && (
               <Evaluations
                 key={config.suite}
                 d={d}
@@ -410,6 +471,9 @@ export default function App() {
             )}
             {page === "Playground" && (
               <Playground
+                connected={connected}
+                failed={!!server.error}
+                result={prediction}
                 request={request}
                 set={setRequest}
                 config={config}
@@ -427,6 +491,16 @@ export default function App() {
           </div>
         </main>
       </div>
+      {dialog === "mode" && (
+        <Dialog heading="Session mode" close={()=>show(null)}>
+          <p>Browser mode keeps predictions and comparisons here. Connected mode sends Playground text to FastAPI and saves benchmark comparisons on the server.</p>
+          <p>Browser history stays separate. Qwen always uses recorded decisions.</p>
+          <div className="row wrap">
+            <button className="btn" onClick={()=>mode(false)}>Browser mode</button>
+            <button className="btn primary" onClick={()=>mode(true)}>Connected mode</button>
+          </div>
+        </Dialog>
+      )}
       {dialog === "guide" && (
         <Dialog heading="Quick guide" close={() => show(null)}>
           <h3>Can a better score hide a new mistake?</h3>
@@ -441,9 +515,8 @@ export default function App() {
             regressed under that rule.
           </p>
           <p>
-            Catalog search and logistic regression run locally. Qwen2.5-0.5B
-            results replay captured outputs. No tool executes. Saved comparisons
-            stay in this browser.
+            Catalog search and classification use {source}. Qwen replays captured outputs.
+            No tool executes. Comparisons save {connected ? "on the server" : "in this browser"}.
           </p>
           <button
             className="btn primary"
@@ -459,7 +532,7 @@ export default function App() {
       {dialog === "run" && (
         <Dialog heading="Run evaluation" close={() => show(null)}>
           <p>
-            Score synthetic requests in this browser. Qwen uses recorded
+            Score synthetic requests using {source}. Qwen uses recorded
             decisions.
           </p>
           <SuiteMenu config={draft} update={setDraft} />
@@ -474,7 +547,7 @@ export default function App() {
             <button className="btn" onClick={() => show(null)}>
               Cancel
             </button>
-            <button className="btn primary" onClick={() => save(draft)}>
+            <button className="btn primary" disabled={blocked} onClick={() => save(draft)}>
               Run &amp; save
             </button>
           </div>
