@@ -1,41 +1,125 @@
-name: Tool selection checks
+name: ToolTrial checks
 on: [push, pull_request]
 permissions:
   contents: read
+
+env:
+  TOOLTRIAL_DATABASE_URL: ''
+  TOOLTRIAL_TEST_DATABASE_URL: ''
+  TOOLTRIAL_SPANS: ''
+
 jobs:
-  benchmark:
+  backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: ephemeral_ci_only
-          POSTGRES_DB: tooltrial_tests
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres -d tooltrial_tests"
-          --health-interval 5s --health-timeout 5s --health-retries 15
-    env:
-      TOOLTRIAL_TEST_DATABASE_URL: postgresql://postgres:ephemeral_ci_only@127.0.0.1:5432/tooltrial_tests
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python -m tooltrial eval --against data/reference.json --max-wrong-writes 0 --min-correct 50 --out run.json
-      - run: python -m tooltrial html ToolTrial.html
-      - run: python -m tooltrial --suite challenge score evidence/qwen-few-challenge.jsonl --min-correct 13 --max-wrong-writes 14
-      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
-      - run: python -m tests.check_browser
-      - run: docker build -t tooltrial:ci .
+      - run: python -m pip install -r requirements.txt && python -m pip check
+      - name: Test SQLite and disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          export POSTGRES_PASSWORD
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          db=$(docker run --rm -d -e POSTGRES_PASSWORD -e POSTGRES_DB=tooltrial_tests \
+            -p 127.0.0.1::5432 postgres:16)
+          trap 'docker stop "$db"' EXIT
+          for _ in {1..45}; do
+            if docker exec "$db" pg_isready -q -h 127.0.0.1 -U postgres -d tooltrial_tests; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d tooltrial_tests
+          addr=$(docker port "$db" 5432/tcp)
+          TOOLTRIAL_TEST_DATABASE_URL="postgresql://postgres:$POSTGRES_PASSWORD@$addr/tooltrial_tests" \
+            python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          # unittest prints "OK (skipped=...)" when a database check did not run.
+          grep -Fxq OK "$RUNNER_TEMP/tests.log"
+      - name: Release gates, tc013, replays, hybrid and contrast
+        run: python -m tests.check_packaged
+      - name: Verify the portable dashboard
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m tests.check_browser
+      - name: Export synthetic results
+        run: |
+          python -m tooltrial eval --against data/reference.json --out run.json
+          python -m tooltrial html ToolTrial.html
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: tooltrial-results
           path: |
             run.json
             ToolTrial.html
+          if-no-files-found: error
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r ../requirements.txt
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: python verify-parity.py
+
+  docker:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify the production stack on loopback
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLTRIAL_DB_PASSWORD=$(openssl rand -hex 24)
+          export TOOLTRIAL_DB_PASSWORD TOOLTRIAL_PORT=0
+          export COMPOSE_PROJECT_NAME="tooltrial-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "::add-mask::$TOOLTRIAL_DB_PASSWORD"
+          cleanup() {
+            if [ "$?" -ne 0 ]; then
+              docker compose ps -a || true
+              docker compose logs --tail 60 app || true
+            fi
+            docker compose down --volumes --timeout 15
+          }
+          trap cleanup EXIT
+          docker compose config --quiet
+          docker compose up --build -d --wait --wait-timeout 180
+          port=$(docker compose port app 8000)
+          curl --fail --silent --show-error --max-time 15 "http://$port/api/capabilities"
+          docker compose exec -T app python - < tests/check_packaged.py
+          python -m tests.check_production "${port##*:}"
+          docker compose exec -T app python - < tests/check_stack.py > "$RUNNER_TEMP/before"
+          docker compose up --force-recreate --no-build -d --wait --wait-timeout 180
+          docker compose exec -T app python - < tests/check_stack.py > "$RUNNER_TEMP/after"
+          diff -u "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
+          port=$(docker compose port app 8000)
+          python -m tests.check_production "${port##*:}" --restore-only

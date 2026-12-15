@@ -1,4 +1,18 @@
 # Keep recorded bytes stable on Windows and Linux.
 evidence/* -text
-data/contrast-v1.jsonl text eol=lf
+# Keep clean Windows exports consistent with Linux image inputs.
+data/*.json text eol=lf
+data/*.jsonl text eol=lf
+examples/regression.jsonl text eol=lf
+ToolTrial.html text eol=lf
+requirements.txt text eol=lf
+tooltrial/*.py text eol=lf
+tooltrial/dashboard.html text eol=lf
+frontend/index.html text eol=lf
+frontend/*.json text eol=lf
+frontend/*.mjs text eol=lf
+frontend/*.ts text eol=lf
+frontend/src/*.css text eol=lf
+frontend/src/*.ts text eol=lf
+frontend/src/*.tsx text eol=lf
 *.mp4 binary

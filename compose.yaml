@@ -9,7 +9,7 @@ services:
     volumes:
       - history:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U tooltrial -d tooltrial"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tooltrial", "-d", "tooltrial"]
       interval: 5s
       timeout: 4s
       retries: 20
@@ -22,7 +22,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8011:8000"
+      - "127.0.0.1:${TOOLTRIAL_PORT:-8012}:8000"
     volumes:
       - traces:/home/tooltrial
 volumes:

@@ -4,7 +4,8 @@ import json
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
@@ -42,6 +43,11 @@ def render(engine, live=False):
 app = FastAPI(title="ToolTrial", version="2.0.0")
 app.include_router(api)
 app.include_router(comparisons)
+# React uses the same paths with Vite's development proxy and in the image.
+app.include_router(comparisons, prefix="/api", include_in_schema=False)
+web = ROOT / "frontend" / "dist"
+if (web / "index.html").is_file():
+    app.mount("/app", StaticFiles(directory=web, html=True), name="react")
 mcp = FastMCP("ToolTrial")
 Threshold = Annotated[float, Field(ge=FLOOR, le=1)]
 Prompt = Annotated[str, Field(min_length=1, max_length=1000, pattern=r"\S")]
@@ -87,6 +93,12 @@ def dashboard():
     return render(lab(), live=True)
 
 
+@app.get("/ToolTrial.html", include_in_schema=False)
+def portable():
+    return FileResponse(ROOT / "ToolTrial.html", media_type="text/html")
+
+
+@app.post("/api/predict", include_in_schema=False)
 @app.post("/predict")
 def predict(req: Request):
     return preview_route(req.prompt, req.threshold)

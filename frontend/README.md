@@ -56,6 +56,6 @@ Use **Experiments → Save comparison** or **Run evaluation → Run & save** to 
 
 ## API routing
 
-Vite proxies relative `/api` requests to `http://127.0.0.1:8011`, stripping the prefix. To use another trusted loopback port, set `$env:TOOLTRIAL_API_TARGET = 'http://127.0.0.1:8012'` in the Vite terminal before startup. Do not put secrets in the URL. For a future same-origin build, serve `dist/` and forward `/api/*` to the corresponding FastAPI paths before handling static files. No wildcard CORS rule is needed. Keep this unauthenticated development setup on loopback.
+Vite proxies relative `/api` requests to `http://127.0.0.1:8011`, stripping the prefix. To use another trusted loopback port, set `$env:TOOLTRIAL_API_TARGET = 'http://127.0.0.1:8012'` in the Vite terminal before startup. Do not put secrets in the URL. In the [Docker build](../README.md#run-the-production-build-with-docker-compose), FastAPI serves the compiled `dist/` at [`/app/`](http://127.0.0.1:8012/app/). FastAPI exposes the comparison, capabilities and prediction handlers under `/api` on the same origin while preserving their original paths. The build uses relative asset URLs. Use the trailing slash when linking to the dashboard. A standalone Vite preview serves the build without these FastAPI handlers. No wildcard CORS rule is needed. Keep this unauthenticated development setup on loopback.
 
 Stop each foreground process with Ctrl+C. Restart with the Uvicorn command above and `npm.cmd run dev` in the frontend shell.

@@ -10,6 +10,8 @@ This request asks about an existing refund. Both the catalog search and the trai
 
 ## React dashboard
 
+For a clean machine, follow the [Docker Compose instructions](#run-the-production-build-with-docker-compose) to run the built dashboard and PostgreSQL together.
+
 The default comparison replays **GPT-OSS 120B** against the 0.45 classifier. On Standard, correct decisions rose from 50/72 to 72/72 with zero incorrect writes for both. On Challenge, GPT-OSS scored 31/32. Open Evaluations and search for `negation-05` to inspect the one incorrect read. Quick guide also opens the Qwen comparison with five regressions.
 
 See the [hosted benchmark](docs/hosted-benchmark.md) for all six configurations, measured request latency, token use and the retrospective routing simulation. The [Windows replay checks](docs/tt-003d-verification.md) cover both session modes. The dashboard uses reviewed recordings only. No API key or model download is required.
@@ -66,18 +68,49 @@ In the local server dashboard, choose the standard suite and save one run for ea
 
 Run history records both classifier configurations under ml with the chosen threshold. Use the CLI or POST /score for external trace imports. Set TOOLTRIAL_HISTORY for a custom SQLite path or TOOLTRIAL_DATABASE_URL for an isolated PostgreSQL database. Set TOOLTRIAL_SPANS to a writable JSONL file before starting the server to capture OpenTelemetry spans for scoring and persistence. The Windows starter enables local-spans.jsonl. No remote collector is necessary.
 
-### Optional Docker Compose
+## Run the production build with Docker Compose
 
-The Compose configuration uses an isolated PostgreSQL service and named volumes. The database has no published port. The app is bound to loopback on port 8011. Stop the native demo first if it uses this port. For the first start, create an untracked .env file containing a new alphanumeric password and keep that file for the life of the database volume. On PowerShell, these commands avoid overwriting an existing .env file.
+Use Docker Desktop in Linux container mode or a Linux Docker engine with Compose v2 or newer. The first build needs access to Docker Hub, npm and PyPI. Docker builds React with Node 24 and runs FastAPI with Python 3.12. No host Node, Python, Vite server, model download or provider key is needed.
+
+From a fresh checkout in PowerShell, create a project-only database password once. Keep the ignored `.env` with the database. Use a new alphanumeric value for `TOOLTRIAL_DB_PASSWORD` and keep it out of shell history and Git. The following commands generate it without displaying it.
 
 ```powershell
-if (!(Test-Path .env)) { "TOOLTRIAL_DB_PASSWORD=$([guid]::NewGuid().ToString('N'))" | Set-Content -Encoding ascii .env }
-docker compose up --build
+if (!(Test-Path .env)) {
+    "TOOLTRIAL_DB_PASSWORD=$([guid]::NewGuid().ToString('N'))" | Set-Content -Encoding ascii .env
+}
+docker compose config --quiet
+docker compose up --build -d --wait --wait-timeout 180
+docker compose ps
 ```
 
-If .env already exists, ensure it contains TOOLTRIAL_DB_PASSWORD. Stop with docker compose down. The named volumes preserve history. This deployment configuration has not been run in Docker here.
+| Local address | Purpose |
+| --- | --- |
+| [React dashboard](http://127.0.0.1:8012/app/) | Browser mode works from the bundled snapshot. Select **Local session → Connected mode** to use Python and save comparisons to PostgreSQL. |
+| [Original dashboard](http://127.0.0.1:8012/) | Original FastAPI dashboard and run history |
+| [Portable HTML](http://127.0.0.1:8012/ToolTrial.html) | Standalone offline demonstration |
+| [Swagger](http://127.0.0.1:8012/docs) | Interactive API documentation |
 
-### Score the challenge and compare both Qwen runs
+Compose binds only to loopback. If 8012 is busy, set `$env:TOOLTRIAL_PORT = '8013'` before startup or put `TOOLTRIAL_PORT=8013` in `.env` and adjust the URLs. Use `docker compose port app 8000` to see the binding. Leave the native development ports 5173 and 8011 alone.
+
+The database service is private to the Compose network. Compose constructs the app connection from the project password and stores history and local spans in separate named volumes. Native FastAPI defaults to SQLite. Avoid inherited database URL settings during native tests. The optional PostgreSQL checks require a dedicated, disposable `TOOLTRIAL_TEST_DATABASE_URL` and write test records.
+
+```powershell
+docker compose exec app python -m tooltrial eval --against data/reference.json
+docker compose exec app python -m tooltrial.hybrid
+docker compose exec app python -m tooltrial.contrast
+Get-Content -Raw tests/check_packaged.py | docker compose exec -T app python -
+docker compose logs --tail 60 app db
+docker compose restart app
+docker compose stop
+docker compose up -d --wait --wait-timeout 180
+docker compose down
+```
+
+`down` removes containers and preserves named volumes. Reuse the same project name and password on the next startup. Adding `--volumes` deletes history and telemetry. Replacing the password file alone will not change an initialized PostgreSQL role. Use `config --quiet` to avoid printing the resolved password.
+
+For source tests, use the project environment and run `python -m unittest discover -s tests -v` from the root. Follow the [frontend guide](frontend/README.md) for the Node tests and parity checks. See [TT-005A verification](docs/tt-005a-verification.md) for isolated browser tests and CI coverage.
+
+## Score the challenge and compare both Qwen runs
 
 ```sh
 python -m tooltrial --suite challenge eval
@@ -130,7 +163,7 @@ python -m tooltrial score examples/regression.jsonl --against data/reference.jso
 
 The final command deliberately fails with exit code 1 and prints `tc013`. The synthetic trace changes a single abstention to an incorrect refund. Overall accuracy stays the same. A test on accuracy alone misses this regression.
 
-The gate fails on any previously correct case that breaks, new wrong write, unknown tool, or violated count limit. Input and transport errors return 2. The reference contains the full 0.45 run. Its SHA-256 fingerprint covers the catalog, training data and evaluation cases. Review changes to the reference like test changes. The GitHub Actions workflow runs the suite, evaluates against the reference and exports reports. Hosted CI success remains unverified.
+The gate fails on any previously correct case that breaks, new wrong write, unknown tool, or violated count limit. Input and transport errors return 2. The reference contains the full 0.45 run. Its SHA-256 fingerprint covers the catalog, training data and evaluation cases. Review changes to the reference like test changes. The GitHub Actions workflow defines backend, frontend and Docker checks and restricts artifacts to the synthetic report and portable HTML. Hosted CI success remains unverified.
 
 ## Evaluate an external agent
 

@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -154,3 +155,61 @@ class Comparisons(unittest.TestCase):
                     (json.dumps(chart), pair["id"]))
         self.assertEqual(self.client.get("/comparisons/" + pair["id"]).json(), pair)
         self.assertEqual(self.db.pairs(pair["id"])[0]["chart"], chart)
+
+    def test_production_api_paths(self):
+        self.assertEqual(self.client.get("/api/capabilities").json(),
+                         self.client.get("/capabilities").json())
+        request = {"prompt": "Where is my refund?"}
+        self.assertEqual(self.client.post("/api/predict", json=request).json(),
+                         self.client.post("/predict", json=request).json())
+        self.assertEqual(self.client.get("/api/unknown").status_code, 404)
+        self.assertEqual(self.client.get("/ToolTrial.html").status_code, 200)
+
+    @unittest.skipUnless(os.getenv("TOOLTRIAL_TEST_DATABASE_URL"),
+                         "Requires dedicated PostgreSQL test database")
+    def test_postgres_comparison_transactions(self):
+        db = History(url=os.environ["TOOLTRIAL_TEST_DATABASE_URL"])
+        self.enterContext(patch.object(runs, "history", db))
+        path = "/api/comparisons"
+        body = dict(self.body, before="ml", after="gpt-oss-120b")
+        key = body["id"]
+        original = db._insert
+        attempted = []
+
+        def fail_second(execute, run_id, *args):
+            attempted.append(run_id)
+            if len(attempted) == 2:
+                raise RuntimeError("Injected second insert failure")
+            return original(execute, run_id, *args)
+
+        with patch.object(db, "_insert", fail_second), self.assertRaisesRegex(
+            RuntimeError, "Injected second"
+        ):
+            self.client.post(path, json=body)
+        self.assertEqual(len(attempted), 2)
+        self.assertEqual(db.pairs(key), [])
+        with self.assertRaises(KeyError):
+            db.get(attempted[0])
+
+        with db.connect() as execute:
+            count = execute("SELECT count(*) FROM tooltrial_runs").fetchone()[0]
+
+        def submit(_):
+            response = self.client.post(path, json=body)
+            self.assertEqual(response.status_code, 200)
+            return response.json()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first, second = pool.map(submit, range(2))
+        self.assertEqual(first, second)
+        self.assertEqual(self.client.get(f"{path}/{key}").json(), first)
+        for change, status in [
+            ({"before": "search"}, 409), ({"digest": "0" * 64}, 409),
+            ({"threshold": 45}, 422),
+        ]:
+            self.assertEqual(self.client.post(path, json=body | change).status_code, status)
+        with db.connect() as execute:
+            self.assertEqual(execute("SELECT count(*) FROM tooltrial_runs").fetchone()[0],
+                             count + 2)
+        self.assertEqual(db.get(first["baseline"]), first["a"])
+        self.assertEqual(db.get(first["candidate"]), first["b"])

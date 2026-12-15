@@ -1,4 +1,4 @@
-# Only files required by the runtime image enter the build context.
+# Only reviewed build and runtime inputs enter the context.
 **
 !Dockerfile
 !requirements.txt
@@ -8,6 +8,7 @@
 !tooltrial/dashboard.html
 !tooltrial/gguf.py
 !tooltrial/history.py
+!tooltrial/hybrid.py
 !tooltrial/runs.py
 !tooltrial/service.py
 !tooltrial/telemetry.py
@@ -34,3 +35,22 @@
 # Offline contrast CLI and its frozen input
 !tooltrial/contrast.py
 !data/contrast-v1.jsonl
+!examples/regression.jsonl
+!evidence/sample-spans.jsonl
+
+# Build React from source. Generated snapshots, dist and node_modules stay out.
+!ToolTrial.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/prepare-data.mjs
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src/App.tsx
+!frontend/src/api.ts
+!frontend/src/components.tsx
+!frontend/src/engine.ts
+!frontend/src/main.tsx
+!frontend/src/style.css
+!frontend/src/useServer.ts
+!frontend/src/views.tsx
