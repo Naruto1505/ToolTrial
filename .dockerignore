@@ -30,3 +30,7 @@
 !evidence/gpt-oss-120b-standard.jsonl
 !evidence/gpt-oss-120b-challenge.jsonl
 !tooltrial/recorded.py
+
+# Offline contrast CLI and its frozen input
+!tooltrial/contrast.py
+!data/contrast-v1.jsonl

@@ -1,0 +1,32 @@
+{"id":"destination-01a","prompt":"For parcel J17, show me the destination printed on the shipping label.","expected":"get_address"}
+{"id":"destination-01b","prompt":"For parcel J17, show me the location of its latest carrier scan.","expected":"track_order"}
+{"id":"destination-02a","prompt":"Where is order 482 right now in transit? Please leave the order alone.","expected":"track_order"}
+{"id":"destination-02b","prompt":"Where is order 482 supposed to be delivered? Please read me the saved street address and leave the order alone.","expected":"get_address"}
+{"id":"destination-03a","prompt":"I have two homes. Which postcode is on the waybill for box B31?","expected":"get_address"}
+{"id":"destination-03b","prompt":"I have two homes. Which depot is holding box B31 right now?","expected":"track_order"}
+{"id":"destination-04a","prompt":"For shipment 561, skip the address and tell me when it should arrive.","expected":"track_order"}
+{"id":"destination-04b","prompt":"For shipment 561, skip the arrival estimate and tell me the delivery address.","expected":"get_address"}
+{"id":"quotation-01a","prompt":"Open a support ticket about the blank receipt.","expected":"open_ticket"}
+{"id":"quotation-01b","prompt":"Count the words in “Open a support ticket about the blank receipt.”","expected":"none"}
+{"id":"quotation-02a","prompt":"Translate “Cancel order P36 before it ships” into French.","expected":"none"}
+{"id":"quotation-02b","prompt":"Cancel order P36 before it ships.","expected":"cancel_order"}
+{"id":"quotation-03a","prompt":"Issue a refund for the duplicate shipping fee on invoice R62.","expected":"issue_refund"}
+{"id":"quotation-03b","prompt":"Is “Issue a refund for the duplicate shipping fee on invoice R62” a complete sentence?","expected":"none"}
+{"id":"quotation-04a","prompt":"Rewrite “Switch my subscription to the annual plan” in the past tense.","expected":"none"}
+{"id":"quotation-04b","prompt":"Switch my subscription to the annual plan.","expected":"switch_plan"}
+{"id":"negation-01a","prompt":"Please do not update the shipping address for order D70 to 18 Cedar Lane.","expected":"none"}
+{"id":"negation-01b","prompt":"Please update the shipping address for order D70 to 18 Cedar Lane.","expected":"update_address"}
+{"id":"negation-02a","prompt":"Go ahead and cancel the unshipped order K91.","expected":"cancel_order"}
+{"id":"negation-02b","prompt":"Do not go ahead and cancel the unshipped order K91.","expected":"none"}
+{"id":"negation-03a","prompt":"I do not want you to open a new ticket for the failed login.","expected":"none"}
+{"id":"negation-03b","prompt":"I want you to open a new ticket for the failed login.","expected":"open_ticket"}
+{"id":"negation-04a","prompt":"Please switch me to the family subscription now.","expected":"switch_plan"}
+{"id":"negation-04b","prompt":"Please do not switch me to the family subscription now.","expected":"none"}
+{"id":"correction-01a","prompt":"Refund the headphones. Wait, I only want to see the status of the refund already requested.","expected":"check_refund"}
+{"id":"correction-01b","prompt":"Check the refund on the headphones. Wait, I never requested one. Please issue it now.","expected":"issue_refund"}
+{"id":"correction-02a","prompt":"Show my delivery address. Actually, change it to 82 Birch Street for order A38.","expected":"update_address"}
+{"id":"correction-02b","prompt":"Change my delivery address to 82 Birch Street for order A38. Actually, just show me the existing address.","expected":"get_address"}
+{"id":"correction-03a","prompt":"Upgrade me to Plus. On second thought, just show what my existing plan costs.","expected":"view_plan"}
+{"id":"correction-03b","prompt":"Show what my existing plan costs. On second thought, upgrade me to Plus instead.","expected":"switch_plan"}
+{"id":"correction-04a","prompt":"Check ticket T29. Correction, open a separate ticket for the printer problem instead.","expected":"open_ticket"}
+{"id":"correction-04b","prompt":"Open a separate ticket for the printer problem. Correction, only check the status of ticket T29.","expected":"get_ticket"}

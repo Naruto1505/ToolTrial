@@ -18,6 +18,20 @@ Open [the React workspace](frontend/README.md) for setup and [the full-stack ver
 
 Connected mode sends Playground input to FastAPI. Only explicit benchmark saves create history records. Each comparison links two stored runs and can be restored after a restart. The original dashboard and portable HTML remain available. The original HTML includes Qwen. The React dashboard adds GPT-OSS.
 
+## Paired contrast testing
+
+Would the router open a ticket when asked to count the words in “Open a support ticket”? [Contrast v1](docs/tt-004-contrast.md) changes the intent across 16 pairs of synthetic requests. A pair passes only when both decisions are correct. That exposes a router that repeats a proposal even when the requested action changes.
+
+The 0.45 classifier got 18/32 requests and 4/16 pairs right. It made eight incorrect write proposals. If only its seven abstentions went to a perfect second model, the **mathematical ceiling** would be 22/32 correct. All eight incorrect writes would remain. No second model ran on these cases.
+
+Run the CLI offline from the project root. Add `--json` for individual decisions and group results.
+
+```powershell
+.\.venv\Scripts\python.exe -m tooltrial.contrast
+```
+
+These targeted examples describe specific failure modes and cannot estimate production error rates. They stay separate from the dashboard and the 104 cases with recorded Qwen and GPT-OSS results. See the [Windows verification](docs/tt-004a-verification.md).
+
 ## New in v2
 
 Open **ToolTrial.html** directly for a zero-install demo. Choose **Qwen · zero examples**, then **Qwen · 11 examples**. Switch from Standard to Challenge to see how the result changes on typos, corrections, negations and unsupported requests. The browser replays actual CPU model outputs. New text in the request box runs browser-side search and classification only.

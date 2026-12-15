@@ -1,3 +1,4 @@
 # Keep recorded bytes stable on Windows and Linux.
 evidence/* -text
+data/contrast-v1.jsonl text eol=lf
 *.mp4 binary
