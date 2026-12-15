@@ -9,10 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .core import FLOOR, ROOT, WRITE, Decision, Lab, read_rows
 from .history import History
+from .recorded import ROUTER, load_samples
 from .telemetry import tracer
 
 Suite = Literal["standard", "challenge"]
-Router = Literal["ml", "search", "qwen", "qwen-few"]
+Router = Literal["ml", "search", "qwen", "qwen-few", "gpt-oss-120b"]
 api = APIRouter(prefix="/runs")
 history = History()
 
@@ -23,6 +24,8 @@ def engine(suite: Suite = "standard"):
 
 
 def replay(lab, router):
+    if router == ROUTER:
+        return lab.score(load_samples(lab))
     if router not in {"qwen", "qwen-few"}:
         raise ValueError("Unknown replay")
     base = ROOT / "evidence" / f"{router}-{lab.suite}"
@@ -109,7 +112,7 @@ def detail(run_id: str):
 
 
 comparisons = APIRouter()
-Method = Literal["search", "base", "ml", "qwen", "qwen-few"]
+Method = Literal["search", "base", "ml", "qwen", "qwen-few", "gpt-oss-120b"]
 
 
 class ComparisonRequest(BaseModel):
@@ -131,6 +134,7 @@ def capabilities():
         "version": 1,
         "suites": {s: engine(s).digest for s in get_args(Suite)},
         "routers": get_args(Router),
+        "recorded": ["qwen", "qwen-few", ROUTER],
         "backend": history.backend,
     }
 
@@ -183,6 +187,10 @@ def restore(key: str):
     config = pair["config"]
     if engine(config["suite"]).digest != config["digest"]:
         raise HTTPException(409, "Stored dataset differs")
+    # Pre-GPT comparisons have five bars. Extend the response only, leaving
+    # the original two stored reports and immutable chart untouched.
+    if ROUTER not in pair["chart"]:
+        pair["chart"][ROUTER] = replay(engine(config["suite"]), ROUTER)["summary"]
     return result(pair, history.get(pair["baseline"]), history.get(pair["candidate"]))
 
 

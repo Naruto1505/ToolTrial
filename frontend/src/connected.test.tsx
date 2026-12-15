@@ -1,17 +1,30 @@
 // @vitest-environment jsdom
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
-import {act,cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
+import {act,cleanup,fireEvent,render,screen,waitFor,within} from "@testing-library/react";
 import App from "./App";
-import {compare,datasets,initial,methods,run,tools} from "./engine";
+import {compare,datasets,qwenDemo,methods,run,tools} from "./engine";
 import {decode,method,probability,wire} from "./api";
 
-const button = (name:string) => screen.getByRole("button",{name});
+const button = (name:string) => {
+  const dialog = document.querySelector<HTMLElement>("dialog[open]");
+  return (dialog ? within(dialog) : screen).getByRole("button", {name});
+};
 const click = (name:string) => fireEvent.click(button(name));
-const connect = () => {click("Session mode"); click("Connected mode");};
-const capabilities = {version:1,backend:"sqlite",routers:["search","ml","qwen","qwen-few"],
+const connect = () => {
+  // The connected comparison fixture exercises the original Qwen pair.
+  const baseline = screen.queryByLabelText("Baseline");
+  if (baseline) {
+    fireEvent.change(baseline, {target:{value:qwenDemo.before}});
+    fireEvent.change(screen.getByLabelText("Candidate"), {target:{value:qwenDemo.after}});
+  }
+  const sidebar = screen.getByRole("complementary");
+  fireEvent.click(within(sidebar).getByRole("button", {name:"Session mode"}));
+  click("Connected mode");
+};
+const capabilities = {version:1,backend:"sqlite",routers:["search","ml","qwen","qwen-few","gpt-oss-120b"],
   suites:{standard:datasets.standard.digest,challenge:datasets.challenge.digest}};
-const c = wire(initial);
-const d = compare(initial);
+const c = wire(qwenDemo);
+const d = compare(qwenDemo);
 function summary(r:typeof d.a) {
   return {correct:r.correct,wrong_writes:r.wrong,total:r.total,abstained:r.abstain,unknown:0};
 }
@@ -73,14 +86,14 @@ it("requires a real compatible health check and offers retry",async()=>{
 });
 
 it("maps methods and rejects invalid percentages, rows and dataset identities",()=>{
-  expect(methods.map(method)).toEqual(["search","base","ml","qwen","qwen-few"]);
+  expect(methods.map(method)).toEqual(["search","base","ml","qwen","qwen-few","gpt-oss-120b"]);
   expect(c.threshold).toBe(.45);
   expect(probability(22)).toBe(.22);
   for(const n of [.45,21,101,NaN])expect(()=>probability(n)).toThrow();
-  expect(()=>decode({...result,a:{...result.a,digest:"changed"}},initial)).toThrow();
-  expect(()=>decode({...result,b:{...result.b,rows:[]}},initial)).toThrow();
+  expect(()=>decode({...result,a:{...result.a,digest:"changed"}},qwenDemo)).toThrow();
+  expect(()=>decode({...result,b:{...result.b,rows:[]}},qwenDemo)).toThrow();
   const reversed = {...result,a:{...result.a,rows:[...result.a.rows].reverse()}};
-  expect(decode(reversed,initial).d.rows).toEqual(d.rows);
+  expect(decode(reversed,qwenDemo).d.rows).toEqual(d.rows);
 });
 
 it("debounces prompts and ignores an obsolete Python response",async()=>{
@@ -144,5 +157,25 @@ it("exports connected comparison provenance",async()=>{
     reader.readAsText(blob);
   });
   expect(JSON.parse(text)).toMatchObject({source:"FastAPI",recordedQwen:true,digest:c.digest});
+  vi.restoreAllMocks();
+});
+
+it("exports hosted evidence and metrics without a provider request", async () => {
+  let file: Blob | undefined;
+  vi.stubGlobal("URL", {createObjectURL:(b:Blob)=>{file=b;return "blob:local";},revokeObjectURL:vi.fn()});
+  vi.spyOn(HTMLAnchorElement.prototype,"click").mockImplementation(()=>{});
+  render(<App/>);
+  click("Export JSON");
+  const reader = new FileReader();
+  const text = await new Promise<string>(resolve => {
+    reader.onload=()=>resolve(String(reader.result));
+    reader.readAsText(file!);
+  });
+  expect(JSON.parse(text)).toMatchObject({
+    source:"Browser", recordedQwen:false, recordedGPT:{
+      model:"openai/gpt-oss-120b", suite:"standard", total:36657, count:72,
+    }, comparison:{b:{correct:72, wrong:0}},
+  });
+  expect(fetcher).not.toHaveBeenCalled();
   vi.restoreAllMocks();
 });

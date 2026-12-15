@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  datasets,
   methods,
   title,
   run,
@@ -63,7 +64,7 @@ export function SuiteMenu({
       name="Test suite"
       value={c.suite}
       options={["standard", "challenge"] as const}
-      label={(v) => (v === "standard" ? "Standard · 72" : "Challenge · 32")}
+      label={(v) => (v === "standard" ? "Standard" : "Challenge") + " · " + datasets[v].cases.length}
       onChange={(suite) => update({ ...c, suite })}
     />
   );
@@ -147,7 +148,7 @@ export function Badge({ r }: { r: Decision }) {
             ? "Wrong write"
             : r.empty
               ? "Missed call"
-              : "Wrong read";
+              : "Incorrect read";
   return (
     <span
       className={
@@ -270,7 +271,7 @@ export function Overview({
       "acc",
       b.accuracy.toFixed(1) + "%",
       delta(+(b.accuracy - a.accuracy).toFixed(1)) + " pp",
-      "vs " + a.accuracy.toFixed(1) + "%",
+      b.correct + "/" + b.total + " vs " + a.correct + "/" + a.total,
     ],
     [
       "write",

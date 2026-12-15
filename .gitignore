@@ -101,3 +101,8 @@ weights/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Reviewed GPT-OSS replay only
+!/evidence/gpt-oss-120b.json
+!/evidence/gpt-oss-120b-standard.jsonl
+!/evidence/gpt-oss-120b-challenge.jsonl

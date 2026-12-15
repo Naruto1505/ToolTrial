@@ -24,3 +24,9 @@
 !evidence/qwen-few-standard.jsonl
 !evidence/qwen-standard.json
 !evidence/qwen-standard.jsonl
+
+# Reviewed GPT-OSS replay only
+!evidence/gpt-oss-120b.json
+!evidence/gpt-oss-120b-standard.jsonl
+!evidence/gpt-oss-120b-challenge.jsonl
+!tooltrial/recorded.py

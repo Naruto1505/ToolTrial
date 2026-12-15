@@ -30,7 +30,7 @@ class Comparisons(unittest.TestCase):
     def test_capabilities_and_preview(self):
         info = self.client.get("/capabilities").json()
         self.assertEqual(info["backend"], "sqlite")
-        self.assertEqual(set(info["routers"]), {"ml", "search", "qwen", "qwen-few"})
+        self.assertEqual(set(info["routers"]), {"ml", "search", "qwen", "qwen-few", "gpt-oss-120b"})
         self.assertEqual(set(info["suites"]), {"standard", "challenge"})
         for suite, digest in info["suites"].items():
             response = self.client.post("/comparisons/preview", json={
@@ -95,6 +95,7 @@ class Comparisons(unittest.TestCase):
                 "search": lab.evaluate("search"),
                 "qwen": runs.replay(lab, "qwen"),
                 "qwen-few": runs.replay(lab, "qwen-few"),
+                "gpt-oss-120b": runs.replay(lab, "gpt-oss-120b"),
             }
             for before, a in reports.items():
                 for after, b in reports.items():
@@ -123,3 +124,33 @@ class Comparisons(unittest.TestCase):
         result = self.client.post("/comparisons", json=body).json()
         self.assertEqual(result["b"], runs.engine("standard").evaluate("ml", 0.73))
         self.assertEqual(sorted(r["threshold"] for r in self.db.list()), [0.22, 0.73])
+
+    def test_recorded_runs_and_reopen(self):
+        with patch("httpx.HTTPTransport.handle_request", side_effect=AssertionError):
+            for suite, correct in (("standard", 72), ("challenge", 31)):
+                params = {"suite": suite, "router": "gpt-oss-120b"}
+                report = self.client.get("/evaluate", params=params).json()
+                self.assertEqual(report["summary"]["correct"], correct)
+                single = self.client.post("/runs", json=params).json()
+                self.assertEqual(self.client.get("/runs/" + single["id"]).json(), report)
+                body = dict(self.body, suite=suite, before="ml", after=params["router"],
+                            digest=report["digest"], id=uuid4().hex)
+                pair = self.client.post("/comparisons", json=body).json()
+                self.assertEqual(pair["b"], report)
+                with patch.object(runs, "history", History(url="", path=self.path)):
+                    restored = self.client.get("/comparisons/" + pair["id"]).json()
+                    self.assertEqual(restored, pair)
+                    changes = self.client.get("/runs/compare", params={
+                        "before": pair["baseline"], "after": pair["candidate"]
+                    }).json()
+                    self.assertEqual(changes, pair["changes"])
+
+    def test_five_bar_history_remains_immutable(self):
+        pair = self.client.post("/comparisons", json=self.body).json()
+        chart = dict(pair["chart"])
+        del chart["gpt-oss-120b"]
+        with self.db.connect() as execute:
+            execute("UPDATE tooltrial_comparisons SET chart=? WHERE id=?",
+                    (json.dumps(chart), pair["id"]))
+        self.assertEqual(self.client.get("/comparisons/" + pair["id"]).json(), pair)
+        self.assertEqual(self.db.pairs(pair["id"])[0]["chart"], chart)

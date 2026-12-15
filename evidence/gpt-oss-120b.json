@@ -1,0 +1,36 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "method": "Native function calling",
+  "suites": {
+    "standard": {
+      "dataset": "00c8279f213031b9b2b5abaf99e0fe04214a2a752e75a40db74a68de291994b8",
+      "date_utc": "2026-12-14",
+      "sha256": "43a94634f4e798b41c599a76cb9f8fa8057853e109a9ce31eccd5a4d7b26504c",
+      "source_sha256": {
+        "capture.json": "6efbcb529ee4ecb9ef7a953c6fd9091aba95b1728dc1c06af6b183c451521138",
+        "report.json": "78fc6fd4ac62c6b88b3915b5d3e6085c0aae72ed28f95c1ce9b24ceda82d04d9",
+        "decisions.jsonl": "8a23a377497a3b3cff0aded709256b7948d7738c032bd5510a5dd2a490aa1f47"
+      }
+    },
+    "challenge": {
+      "dataset": "3697f641f22d6f77f1c544a656c5f8c63ab9a9f4fffcf7bbeeb3a7ad91394ad8",
+      "date_utc": "2026-12-15",
+      "sha256": "0947eccff88c215eb649bb224e935d0cecba100befde6234a0623eaf5c547899",
+      "source_sha256": {
+        "capture.json": "625b24520bb6f5b63b62fd1e77d010d2bbe84697fa0d86299d99d0141a08cd00",
+        "report.json": "5dbe34b1155f683f5357984495ca36bba0298e2e0749fe726f37c44e1ddc3616",
+        "decisions.jsonl": "94d396e017796978c755fbc5061e4e83941af77cf7dbdadddb61a6aae423cdda"
+      }
+    }
+  },
+  "template_sha256": "f0be4efa81db0afeef9640e363fe3731477a555a1ff4a2836b0799f12bf8e7ed",
+  "generation": {
+    "temperature": 0,
+    "tool_choice": "auto",
+    "reasoning_effort": "low",
+    "include_reasoning": false,
+    "max_completion_tokens": 512,
+    "stream": false
+  }
+}

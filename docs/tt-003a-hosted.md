@@ -2,6 +2,8 @@
 
 The command-line runner asks GPT-OSS 120B to choose a function from ToolTrial's synthetic support catalog. It runs independently of the web servers and uses the existing Python grader. It never invokes a proposed function. It does not add a public endpoint or change either dashboard.
 
+The provider checks below describe TT-003A-1. Subsequent TT-003C captures are covered in the [hosted benchmark](hosted-benchmark.md). TT-003D added offline replay in React and FastAPI. Live access remains CLI-only.
+
 ## First check on Windows
 
 From the repository root, use the project's existing Python environment.
@@ -25,7 +27,7 @@ These cases exercise the integration. Three outcomes cannot establish general mo
 
 TT-003A-1 ran locally with Python 3.11.4 in the existing virtual environment on the TT-002F feature branch. The downloaded package matched SHA-256 `df480eae50b36875e9e4d3bf24574816a18c0a981eb8a0c75c6e29fe8a4dc2bb` before extraction. The original ten tests passed. Five additional tests cover the offline CLI, explicit flag selection, hidden input, unsafe or ambiguous responses and interruption recovery.
 
-**Provider testing was mocked.** No real credential was read and no provider request was sent. Live model availability, account access, quota, request compatibility, actual response format and model quality remain unverified.
+**Provider testing was mocked.** No real credential was read and no provider request was sent. Live model availability, account access, quota, request compatibility, actual response format and model quality were unverified at that stage.
 
 | Check | Observed result |
 | --- | --- |

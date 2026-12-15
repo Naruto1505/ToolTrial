@@ -1,5 +1,6 @@
 import model from "./snapshot.json";
-export const methods = ["search", "base", "ml", "qwen", "few"] as const;
+export const hosted = "gpt-oss-120b";
+export const methods = ["search", "base", "ml", "qwen", "few", hosted] as const;
 export type Method = (typeof methods)[number];
 export type Suite = "standard" | "challenge";
 export type Config = {
@@ -11,10 +12,11 @@ export type Config = {
 export type Saved = Config & { at: number; digest: string };
 export const initial: Config = {
   suite: "standard",
-  before: "qwen",
-  after: "few",
+  before: "ml",
+  after: hosted,
   threshold: 45,
 };
+export const qwenDemo: Config = { ...initial, before: "qwen", after: "few" };
 export const tools = Object.keys(model.catalog);
 export const catalog: Record<string, string[]> = model.catalog;
 export const { training, datasets } = model;
@@ -25,6 +27,7 @@ export function title(m: Method, t: number) {
     ml: "Classifier · " + (t / 100).toFixed(2),
     qwen: "Qwen · 0-shot",
     few: "Qwen · 11-shot",
+    [hosted]: "GPT-OSS 120B",
   }[m];
 }
 const vocab = new Map(model.vocab.map((w, i) => [w, i]));
@@ -78,8 +81,8 @@ export function run(suite: Suite, m: Method, t: number) {
   const ranks = cache.get(suite)!;
   const rows = ds.cases.map((r, i) => {
     const call =
-      m === "few" || m === "qwen"
-        ? (ds.recordings[m === "few" ? "qwen-few" : "qwen"][i][0] ?? "none")
+      m === "few" || m === "qwen" || m === hosted
+        ? (ds.recordings[m === "few" ? "qwen-few" : m][i][0] ?? "none")
         : m === "search"
           ? ranks[i].search
           : choose(ranks[i], m === "base" ? 22 : t);
@@ -153,3 +156,19 @@ export const filters = {
   stable: "Stable grade",
 };
 export type Filter = keyof typeof filters;
+
+export function performanceFor(suite: Suite) {
+  const { samples, ...provenance } = datasets[suite].hosted;
+  const count = samples.length;
+  const times = samples.map(r => r.latency_ms).sort((a, b) => a - b);
+  const input = samples.reduce((n, r) => n + r.input_tokens, 0);
+  const completion = samples.reduce((n, r) => n + r.completion_tokens, 0);
+  const total = input + completion;
+  return {
+    ...provenance, suite, count, input, completion, total,
+    averageTokens: total / count,
+    meanMs: times.reduce((a, b) => a + b, 0) / count,
+    medianMs: (times[Math.floor((count - 1) / 2)] + times[Math.floor(count / 2)]) / 2,
+    p95Ms: times[Math.ceil(0.95 * count) - 1],
+  };
+}

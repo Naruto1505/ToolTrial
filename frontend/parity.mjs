@@ -18,8 +18,12 @@ const code =
 const { run } = await import(
   "data:text/javascript;base64," + Buffer.from(code).toString("base64")
 );
-const data = {};
+const data = { recorded: {} };
 for (const suite of ["standard", "challenge"]) {
+  data.recorded[suite] = {};
+  for (const method of ["qwen", "few", "gpt-oss-120b"]) {
+    data.recorded[suite][method] = run(suite, method, 45).rows.map(r => [r.id, r.call]);
+  }
   data[suite] = Array.from({ length: 79 }, (_, i) =>
     run(suite, "ml", i + 22).rows.map((r) => r.call),
   );

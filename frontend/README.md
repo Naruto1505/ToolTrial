@@ -1,6 +1,10 @@
 # ToolTrial React workspace
 
-The React dashboard shares the benchmark with the original FastAPI dashboard and portable ToolTrial.html. See the [Windows verification](../docs/tt-002f-verification.md).
+The React dashboard shares the benchmark with the original FastAPI dashboard and portable ToolTrial.html. See the [full-stack checks](../docs/tt-002f-verification.md) and [recorded GPT-OSS verification](../docs/tt-003d-verification.md).
+
+Overview opens with the adjustable classifier at 0.45 and recorded GPT-OSS 120B on Standard. Choose either model in either selector or use Swap. Quick guide opens both the GPT-OSS and Qwen examples. Select Challenge and search Evaluations for `negation-05` to see the missed address lookup.
+
+Overview and Experiments show the selected suite's recorded client latency and tokens whenever GPT-OSS is on either side. Comparison JSON includes the same statistics, capture date and evidence fingerprint in `recordedGPT`. Other configurations have no equivalent telemetry here. See the [measurement definitions](../docs/hosted-benchmark.md).
 
 ## Local development
 
@@ -29,13 +33,13 @@ Visit the loopback address printed by Vite, normally http://127.0.0.1:5173. The 
 
 ## How data gets into the app
 
-prepare-data.mjs reads the JSON object embedded in the verified portable export without executing the HTML. It checks the tool catalog, both labeled suites, replay fingerprints and 208 recorded decisions against the original files. It also reads training prompts for the dataset view. It writes only the ignored src/snapshot.json. A mismatch stops the build. To change the benchmark, regenerate the portable export through the existing Python project and review the evidence separately. Never edit the generated snapshot to fix failed tests.
+prepare-data.mjs reads the JSON object embedded in the verified portable export without executing the HTML. It checks the tool catalog, both labeled suites, replay fingerprints and 208 recorded Qwen decisions against the original files. It validates the GPT-OSS manifest, sample hashes, ordered IDs, tool names and measurements for another 104 decisions. It also reads training prompts for the dataset view. It writes only the ignored src/snapshot.json. A mismatch stops the build. To change the benchmark, regenerate the portable export through the existing Python project and review the evidence separately. Never edit the generated snapshot to fix failed tests.
 
-src/engine.ts performs TF-IDF similarity, logistic classification and case-level regression analysis in the browser. Run verify-parity.py with the project's Python environment to compare both suites across 79 thresholds against the Python engine. parity.mjs transpiles the TypeScript classifier in memory for this check.
+src/engine.ts performs TF-IDF similarity, logistic classification and case-level regression analysis in the browser. Run verify-parity.py with the project's Python environment to compare both suites across 79 thresholds against the Python engine and verify 312 recorded decisions by ID. parity.mjs transpiles the TypeScript classifier in memory for this check.
 
 ## Session modes
 
-Every page reload starts in **Browser mode**. Classification, catalog search and recorded Qwen replay use the generated snapshot. Browser saves remain in localStorage under the original key, scoped to the origin and dataset digest. The single-file ToolTrial.html works without Vite.
+Every page reload starts in **Browser mode**. Classification, catalog search and recorded Qwen and GPT-OSS replay use the generated snapshot. Browser saves remain in localStorage under the original key, scoped to the origin and dataset digest. The single-file ToolTrial.html works without Vite.
 
 For **Connected mode**, start FastAPI from the repository root in another PowerShell terminal. Use a project-only database. The default is local-runs.sqlite3.
 
@@ -46,7 +50,7 @@ $env:TOOLTRIAL_SPANS = 'local-spans.jsonl'
 .\.venv\Scripts\python.exe -m uvicorn tooltrial.service:app --host 127.0.0.1 --port 8011
 ```
 
-Select **Local session → Connected mode** in the sidebar. React checks compatibility before sending requests. FastAPI computes both selected reports and the chart summaries. Interactive Playground text goes to Python after a short pause and stays out of comparison history and local spans. Use synthetic input. JSON exports can contain the entered text. No tools execute, and Qwen always replays saved outputs.
+Select **Local session → Connected mode** in the sidebar. React checks compatibility before sending requests. FastAPI computes both selected reports and the chart summaries. Interactive Playground text goes to Python after a short pause and stays out of comparison history and local spans. Use synthetic input. JSON exports can contain the entered text. No tools execute, and both LLMs always replay saved outputs. The browser checks GPT-OSS decisions against its snapshot and computes performance from the corresponding recording. Older server comparisons retain both stored reports and get a sixth chart bar on read.
 
 Use **Experiments → Save comparison** or **Run evaluation → Run & save** to persist both runs together. Server history lists the latest 100 comparisons. Open an entry to restore its saved reports. Browser saves are never uploaded. After an outage, retry the connection or explicitly use browser mode. For an unconfirmed save, retry the original save with the same ID. Check history before dismissing a retry. A dismissal only clears the local retry key.
 

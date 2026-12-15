@@ -20,6 +20,9 @@ import {
 import {
   methods,
   initial,
+  hosted,
+  qwenDemo,
+  performanceFor,
   compare,
   title,
   training,
@@ -45,6 +48,7 @@ import {
   Playground,
   Evaluations,
   Summary,
+  RecordedMetrics,
   Recent,
   Datasets,
   examples,
@@ -142,6 +146,8 @@ export default function App() {
   const d = connected ? server.comparison?.d : compare(config);
   const local = !connected && page === "Playground" && request.trim() ? rank(request) : null;
   const prediction = local ? {...local, prediction:choose(local,config.threshold)} : server.prediction;
+  const performance = [config.before, config.after].includes(hosted)
+    ? performanceFor(config.suite) : undefined;
   const blocked = connected && (!server.backend || server.saving || !!server.pending);
   function mode(next:boolean) {
     server.switchMode(next);
@@ -229,6 +235,7 @@ export default function App() {
               digest: datasets[config.suite].digest,
               source,
               recordedQwen: [config.before,config.after].some(m=>m==="qwen" || m==="few"),
+              recordedGPT: performance,
               savedComparison: server.comparison?.saved,
               synthetic: true,
               baseline: title(config.before, config.threshold),
@@ -397,7 +404,7 @@ export default function App() {
               <Pair config={config} update={update} />
             )}
             {page !== "Playground" && page !== "Datasets" && <>
-              <small>Qwen uses recorded outputs only · {source} {server.error ? "evaluation unavailable" : connected && !d ? "evaluation pending" : "evaluation"}</small>
+              <small>GPT-OSS 120B and Qwen · recorded outputs only · {source} {server.error ? "evaluation unavailable" : connected && !d ? "evaluation pending" : "evaluation"}</small>
               {!d && !server.error && <div className="empty">Loading comparison…</div>}
             </>}
             {page === "Overview" && d && (
@@ -419,6 +426,8 @@ export default function App() {
             {page === "Experiments" && d && (
               <Summary disabled={blocked} d={d} save={() => save(config)} />
             )}
+            {(page === "Overview" || page === "Experiments") && d && performance &&
+              <RecordedMetrics stats={performance} />}
             {(page === "Overview" || page === "Experiments") && d && (
               <section className="box table">
                 <div className="head row">
@@ -494,7 +503,7 @@ export default function App() {
       {dialog === "mode" && (
         <Dialog heading="Session mode" close={()=>show(null)}>
           <p>Browser mode keeps predictions and comparisons here. Connected mode sends Playground text to FastAPI and saves benchmark comparisons on the server.</p>
-          <p>Browser history stays separate. Qwen always uses recorded decisions.</p>
+          <p>Browser history stays separate. GPT-OSS and Qwen replay recordings only.</p>
           <div className="row wrap">
             <button className="btn" onClick={()=>mode(false)}>Browser mode</button>
             <button className="btn primary" onClick={()=>mode(true)}>Connected mode</button>
@@ -503,6 +512,13 @@ export default function App() {
       )}
       {dialog === "guide" && (
         <Dialog heading="Quick guide" close={() => show(null)}>
+          <h3>Does coverage improve?</h3>
+          <p>Compare the 0.45 classifier with recorded GPT-OSS on Standard.
+            Check correct decisions and wrong writes, then switch to Challenge
+            and filter Evaluations by All errors.</p>
+          <button className="btn" onClick={() => { update(initial); go("Overview"); }}>
+            Show GPT-OSS comparison
+          </button>
           <h3>Can a better score hide a new mistake?</h3>
           <p>
             Compare Qwen with zero and eleven examples on Standard. Inspect
@@ -515,13 +531,13 @@ export default function App() {
             regressed under that rule.
           </p>
           <p>
-            Catalog search and classification use {source}. Qwen replays captured outputs.
+            Catalog search and classification use {source}. GPT-OSS and Qwen replay captured outputs.
             No tool executes. Comparisons save {connected ? "on the server" : "in this browser"}.
           </p>
           <button
             className="btn primary"
             onClick={() => {
-              update(initial);
+              update(qwenDemo);
               go("Overview");
             }}
           >
@@ -532,8 +548,7 @@ export default function App() {
       {dialog === "run" && (
         <Dialog heading="Run evaluation" close={() => show(null)}>
           <p>
-            Score synthetic requests using {source}. Qwen uses recorded
-            decisions.
+            Score synthetic requests using {source}. GPT-OSS and Qwen use recorded decisions only.
           </p>
           <SuiteMenu config={draft} update={setDraft} />
           <Pair config={draft} update={setDraft} />

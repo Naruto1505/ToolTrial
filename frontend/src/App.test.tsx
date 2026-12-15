@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import App from "./App";
 beforeEach(() => {
   localStorage.clear();
@@ -15,9 +15,18 @@ beforeEach(() => {
   render(<App />);
 });
 afterEach(cleanup);
-const click = (name: string | RegExp) =>
-  fireEvent.click(screen.getByRole("button", { name }));
+const click = (name: string | RegExp) => {
+  const dialog = document.querySelector<HTMLElement>("dialog[open]");
+  const scope = dialog ? within(dialog) : screen;
+  fireEvent.click(scope.getByRole("button", { name }));
+};
+function openQwen() {
+  const sidebar = screen.getByRole("complementary");
+  fireEvent.click(within(sidebar).getByRole("button", { name: "Quick guide" }));
+  click("Show Qwen comparison");
+}
 it("opens a regression and tries the same request in the Playground", () => {
+  openQwen();
   click(/tc018/);
   expect(screen.getByRole("dialog")).toBeTruthy();
   click("Try in Playground");
@@ -28,6 +37,7 @@ it("opens a regression and tries the same request in the Playground", () => {
   expect(screen.getAllByText("open_ticket").length).toBeGreaterThan(0);
 });
 it("filters evaluation cases and searches the dataset", () => {
+  openQwen();
   click("View all");
   expect(screen.getByText("5 results")).toBeTruthy();
   fireEvent.change(screen.getByRole("searchbox"), {
@@ -41,6 +51,7 @@ it("filters evaluation cases and searches the dataset", () => {
   expect(screen.getByText("120 results")).toBeTruthy();
 });
 it("saves and removes a challenge comparison", () => {
+  openQwen();
   click("Run evaluation");
   fireEvent.change(screen.getAllByLabelText("Test suite")[1], {
     target: { value: "challenge" },
@@ -62,4 +73,17 @@ it("switches theme and collapses the rail", () => {
   expect(document.documentElement.classList.contains("light")).toBe(true);
   click("Toggle sidebar");
   expect(document.querySelector(".mini")).toBeTruthy();
+});
+
+it("shows the recorded model by default and exposes the incorrect read", () => {
+  expect(screen.getByText("36,657")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Test suite"), {target:{value:"challenge"}});
+  expect(screen.getByText("16,350")).toBeTruthy();
+  click("Evaluations");
+  fireEvent.change(screen.getByRole("searchbox"), {target:{value:"negation-05"}});
+  click(/negation-05/);
+  const dialog = screen.getByRole("dialog").textContent;
+  expect(dialog).toContain("Incorrect read");
+  expect(dialog).toContain("get_address");
+  expect(dialog).toContain("track_order");
 });

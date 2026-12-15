@@ -9,7 +9,7 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 
 from .core import FLOOR, ROOT, WRITE, Decision
-from .runs import Suite, api, comparisons, replay
+from .runs import Router, Suite, api, comparisons, evaluate_router, replay
 from .runs import engine as lab
 
 
@@ -93,8 +93,10 @@ def predict(req: Request):
 
 
 @app.get("/evaluate")
-def evaluate(threshold: Threshold = WRITE, suite: Suite = "standard"):
-    return lab(suite).evaluate("ml", threshold)
+def evaluate(
+    threshold: Threshold = WRITE, suite: Suite = "standard", router: Router = "ml"
+):
+    return evaluate_router(lab(suite), router, threshold)
 
 
 @app.post("/score")

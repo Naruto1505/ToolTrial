@@ -1,4 +1,4 @@
-import { datasets, methods, tools, type Config, type Method, type Comparison } from "./engine";
+import { datasets, hosted, methods, tools, type Config, type Method, type Comparison } from "./engine";
 
 export class Incompatible extends Error {}
 function check(ok: unknown): asserts ok {
@@ -39,7 +39,7 @@ export async function health(signal: AbortSignal) {
   const suites = object(x.suites);
   check(x.version === 1 && (x.backend === "sqlite" || x.backend === "postgresql"));
   const routers = x.routers;
-  check(Array.isArray(routers) && ["ml","search","qwen","qwen-few"].every(k => routers.includes(k)));
+  check(Array.isArray(routers) && ["ml","search","qwen","qwen-few",hosted].every(k => routers.includes(k)));
   check(suites.standard === datasets.standard.digest && suites.challenge === datasets.challenge.digest);
   return x.backend === "sqlite" ? "SQLite" : "PostgreSQL";
 }
@@ -132,11 +132,12 @@ export function decode(value: unknown, c:Config, key?:string): Result {
       const row = object(item);
       return [row.id, row];
     }));
-    const rows = ds.cases.map(item => {
+    const rows = ds.cases.map((item, i) => {
       const row = byId.get(item.id);
       check(row && row.expected === item.expected && row.prompt === item.prompt &&
         typeof row.ok === "boolean" && typeof row.wrong_write === "boolean");
       const call = proposal(row);
+      if (m === hosted) check(call === (ds.recordings[hosted][i][0] ?? "none"));
       return {...item, call, ok:row.ok, write:row.wrong_write, empty:call === "none"};
     });
     const stats = summary(r.summary, rows.length);

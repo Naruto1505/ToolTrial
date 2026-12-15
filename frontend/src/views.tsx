@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search, Trash2, History, Save } from "lucide-react";
 import { Range, Select, Table } from "./components";
 import {
+  type performanceFor,
   filters,
   catalog,
   datasets,
@@ -120,7 +121,7 @@ export function Playground({
         <p className="subtitle">
           {connected ? "FastAPI receives your request for Python classification and catalog search."
             : "Classification and catalog search run in this browser."}
-          {" "}Qwen is a recorded benchmark replay only. No tool executes.
+          {" "}GPT-OSS and Qwen use recorded benchmark outputs only. No tool executes.
         </p>
       </section>
     </>
@@ -323,6 +324,43 @@ export function Recent<T extends Saved>({
       {!saved.length && (
         <div className="empty">Save a comparison to revisit it here.</div>
       )}
+    </section>
+  );
+}
+
+export function RecordedMetrics({ stats }: { stats: ReturnType<typeof performanceFor> }) {
+  const items = [
+    ["Input tokens", stats.input],
+    ["Completion tokens", stats.completion],
+    ["Total tokens", stats.total],
+    ["Tokens / request", stats.averageTokens],
+    ["Requests", stats.count],
+    ["Mean latency", stats.meanMs],
+    ["Median latency", stats.medianMs],
+    ["P95 latency", stats.p95Ms],
+  ] as const;
+  return (
+    <section className="box pad stack performance" aria-label="Recorded performance">
+      <div className="row wrap">
+        <h2>GPT-OSS 120B · Recorded performance</h2>
+        <span className="tag">{stats.suite} · {stats.dateUTC} UTC</span>
+      </div>
+      <p className="small">
+        {stats.provider[0].toUpperCase() + stats.provider.slice(1)} · <code>{stats.model}</code> · {stats.method}
+      </p>
+      <dl>
+        {items.map(([label, value]) => (
+          <div key={label}>
+            <dt className="small">{label}</dt>
+            <dd className="mono">
+              {value.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+              {label.endsWith("latency") && " ms"}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="small">Client request latency includes network time and excludes
+        pauses between requests. P95 uses nearest rank. No live inference.</p>
     </section>
   );
 }

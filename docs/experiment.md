@@ -35,7 +35,7 @@ Adding examples improved the Qwen standard score by 19 decisions. It fixed 23 ca
 | Typos | 3 → 4 | 3 → 3 | 5/8 |
 | Unsupported | 0 → 2 | 6 → 5 | 4/8 |
 
-Eight cases per category provide examples for debugging. They are too few to establish reliable differences. The supervised classifier has substantially more labeled examples than Qwen receives in context. These measurements compare specific configurations and do not establish a general ranking of model families. The scripts evaluate label selection only. Native model function calling, argument quality, real authorization, multi-turn behavior and actual business outcomes remain unmeasured.
+Eight cases per category provide examples for debugging. They are too few to establish reliable differences. The supervised classifier has substantially more labeled examples than Qwen receives in context. These measurements compare specific configurations and do not establish a general ranking of model families. The scripts evaluate label selection only. The Qwen runs used constrained labels. The later [GPT-OSS benchmark](hosted-benchmark.md) used native function calling. Argument quality, real authorization, multi-turn behavior and actual business outcomes remain unmeasured.
 
 ## Reproduce a live model run
 

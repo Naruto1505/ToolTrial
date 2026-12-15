@@ -10,9 +10,13 @@ This request asks about an existing refund. Both the catalog search and the trai
 
 ## React dashboard
 
+The default comparison replays **GPT-OSS 120B** against the 0.45 classifier. On Standard, correct decisions rose from 50/72 to 72/72 with zero incorrect writes for both. On Challenge, GPT-OSS scored 31/32. Open Evaluations and search for `negation-05` to inspect the one incorrect read. Quick guide also opens the Qwen comparison with five regressions.
+
+See the [hosted benchmark](docs/hosted-benchmark.md) for all six configurations, measured request latency, token use and the retrospective routing simulation. The [Windows replay checks](docs/tt-003d-verification.md) cover both session modes. The dashboard uses reviewed recordings only. No API key or model download is required.
+
 Open [the React workspace](frontend/README.md) for setup and [the full-stack verification report](docs/tt-002f-verification.md) for test results. Start Vite with `npm.cmd run dev` from `frontend` using a compatible Node version. Browser mode evaluates the embedded benchmark and keeps comparison settings in this browser. For connected operation, start FastAPI on loopback port 8011 and select **Local session → Connected mode** at the bottom of the sidebar. On mobile, open the sidebar first.
 
-Connected mode sends Playground input to FastAPI. Only explicit benchmark saves create history records. Each comparison links two stored runs and can be restored after a restart. The original dashboard and portable HTML remain available. Qwen results always replay recorded decisions.
+Connected mode sends Playground input to FastAPI. Only explicit benchmark saves create history records. Each comparison links two stored runs and can be restored after a restart. The original dashboard and portable HTML remain available. The original HTML includes Qwen. The React dashboard adds GPT-OSS.
 
 ## New in v2
 
@@ -33,7 +37,7 @@ Use normal CPU development mode. No Ollama, Docker or model download is needed. 
 .\Start-ToolTrial.ps1
 ```
 
-The script creates a local virtual environment if needed, installs dependencies, runs tests and starts FastAPI. Open [the local dashboard](http://127.0.0.1:8011). If PowerShell blocks scripts, use the direct commands under Run locally below. Keep any existing PowerShell policy intact. With no dedicated test database, 20 tests should pass and one should skip.
+The script creates a local virtual environment if needed, installs dependencies, runs tests and starts FastAPI. Open [the local dashboard](http://127.0.0.1:8011). If PowerShell blocks scripts, use the direct commands under Run locally below. Keep any existing PowerShell policy intact. The PostgreSQL test skips without a dedicated disposable test database.
 
 ## Compare saved runs
 
@@ -41,12 +45,12 @@ In the local server dashboard, choose the standard suite and save one run for ea
 
 | Endpoint | Purpose |
 | --- | --- |
-| POST /runs | Save a run with suite standard or challenge and router ml, search, qwen or qwen-few. Optional threshold affects ml only |
+| POST /runs | Save a run with suite standard or challenge and router ml, search, qwen, qwen-few or gpt-oss-120b. Optional threshold affects ml only |
 | GET /runs | List recent results and the storage backend |
 | GET /runs/{run_id} | Inspect per-case results |
 | GET /runs/compare?before=ID&after=ID | Show changes, fixes and new incorrect writes |
 
-Run history scores the four bundled configurations. Use the CLI or POST /score for external trace imports. Set TOOLTRIAL_HISTORY for a custom SQLite path or TOOLTRIAL_DATABASE_URL for an isolated PostgreSQL database. Set TOOLTRIAL_SPANS to a writable JSONL file before starting the server to capture OpenTelemetry spans for scoring and persistence. The Windows starter enables local-spans.jsonl. No remote collector is necessary.
+Run history records both classifier configurations under ml with the chosen threshold. Use the CLI or POST /score for external trace imports. Set TOOLTRIAL_HISTORY for a custom SQLite path or TOOLTRIAL_DATABASE_URL for an isolated PostgreSQL database. Set TOOLTRIAL_SPANS to a writable JSONL file before starting the server to capture OpenTelemetry spans for scoring and persistence. The Windows starter enables local-spans.jsonl. No remote collector is necessary.
 
 ### Optional Docker Compose
 
@@ -112,7 +116,7 @@ python -m tooltrial score examples/regression.jsonl --against data/reference.jso
 
 The final command deliberately fails with exit code 1 and prints `tc013`. The synthetic trace changes a single abstention to an incorrect refund. Overall accuracy stays the same. A test on accuracy alone misses this regression.
 
-The gate fails on any previously correct case that breaks, new wrong write, unknown tool, or violated count limit. Input and transport errors return 2. The reference contains the full 0.45 run. Its SHA-256 fingerprint covers the catalog, training data and evaluation cases. Review changes to the reference like test changes. The GitHub Actions workflow runs the suite, evaluates against the reference and exports reports. No hosted run is claimed.
+The gate fails on any previously correct case that breaks, new wrong write, unknown tool, or violated count limit. Input and transport errors return 2. The reference contains the full 0.45 run. Its SHA-256 fingerprint covers the catalog, training data and evaluation cases. Review changes to the reference like test changes. The GitHub Actions workflow runs the suite, evaluates against the reference and exports reports. Hosted CI success remains unverified.
 
 ## Evaluate an external agent
 
@@ -143,7 +147,7 @@ This submits 72 sequential requests to the Ollama chat endpoint at 127.0.0.1 por
 | Interface | Purpose |
 | --- | --- |
 | POST /predict | Send a JSON object with prompt and optional threshold for both routers' scores and proposals |
-| GET /evaluate?threshold=0.45 | Score the entire suite |
+| GET /evaluate?threshold=0.45 | Score the entire suite. Use `router=gpt-oss-120b` for offline replay |
 | POST /score | Submit a JSON array of decisions for exact grading |
 | MCP over stdio | Launch `python -m tooltrial.service` from this directory with a client that uses the virtual environment |
 

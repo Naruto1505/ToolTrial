@@ -3,13 +3,15 @@ import {
   compare,
   choose,
   initial,
+  qwenDemo,
+  performanceFor,
   rank,
   run,
   datasets,
   training,
 } from "./engine";
 it("reproduces Qwen fixes and lost cases", () => {
-  const d = compare(initial);
+  const d = compare(qwenDemo);
   expect([
     d.a.correct,
     d.b.correct,
@@ -33,7 +35,7 @@ it("reproduces Qwen fixes and lost cases", () => {
   });
 });
 it("matches the challenge recordings", () => {
-  const d = compare({ ...initial, suite: "challenge" });
+  const d = compare({ ...qwenDemo, suite: "challenge" });
   expect([d.a.correct, d.b.correct, d.a.wrong, d.b.wrong]).toEqual([
     7, 13, 18, 14,
   ]);
@@ -79,4 +81,24 @@ it("increasing the write cutoff can only suppress changes", () => {
 });
 it("handles a fresh refund question locally", () => {
   expect(choose(rank("Where is my refund?"), 0.45 * 100)).toBe("check_refund");
+});
+
+it("replays both hosted suites with the selected measurements", () => {
+  const standard = compare(initial);
+  expect([standard.a.correct, standard.b.correct, standard.b.wrong,
+          standard.fixed, standard.reg, standard.b.abstain]).toEqual([50,72,0,22,0,12]);
+  const challenge = compare({...initial, suite: "challenge"});
+  expect([challenge.b.correct, challenge.b.wrong, challenge.fixed,
+          challenge.reg, challenge.b.abstain]).toEqual([31,0,17,0,12]);
+  expect(challenge.rows.filter(r => !r.ok)).toMatchObject([
+    {id:"negation-05", expected:"get_address", call:"track_order", write:false, empty:false},
+  ]);
+  expect(performanceFor("standard")).toMatchObject({
+    input:34289, completion:2368, total:36657, averageTokens:509.125,
+    meanMs:33125/72, medianMs:312, p95Ms:1265, count:72,
+  });
+  expect(performanceFor("challenge")).toMatchObject({
+    input:15341, completion:1009, total:16350, averageTokens:510.9375,
+    meanMs:16127/32, medianMs:492.5, p95Ms:875, count:32,
+  });
 });
