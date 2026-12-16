@@ -178,7 +178,7 @@ export function Evaluations({
           value={mode}
           onChange={set}
         />
-        <span className="tag">{rows.length} results</span>
+        <span className="tag">{rows.length} {rows.length === 1 ? "result" : "results"}</span>
       </div>
       <Table rows={rows} inspect={inspect} />
     </div>
@@ -230,7 +230,7 @@ export function Datasets({
           label={(k) => kinds[k]}
         />
         <SearchBox query={q} set={search} />
-        <span className="tag">{rows.length} results</span>
+        <span className="tag">{rows.length} {rows.length === 1 ? "result" : "results"}</span>
       </div>
       <div className="dataRow dataHead">
         <span>{kind === "tools" ? "Tool" : "Case ID"}</span>
@@ -271,8 +271,7 @@ export function Summary({ d, save, disabled }: { d: Comparison; save: () => void
       ))}
       <div className="row wrap">
         <span className="small">
-          {d.fixed} fixed · {d.lost} lost correct · {d.newWrite} new wrong
-          writes
+          {d.fixed} fixed · {d.lost} lost correct · {d.newWrite} new wrong {d.newWrite === 1 ? "write" : "writes"}
         </span>
         <button className="btn" disabled={disabled} onClick={save}>
           <Save size={16} />

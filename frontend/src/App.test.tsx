@@ -43,7 +43,7 @@ it("filters evaluation cases and searches the dataset", () => {
   fireEvent.change(screen.getByRole("searchbox"), {
     target: { value: "tc018" },
   });
-  expect(screen.getByText("1 results")).toBeTruthy();
+  expect(screen.getByText("1 result")).toBeTruthy();
   click("Datasets");
   fireEvent.change(screen.getByLabelText("Dataset"), {
     target: { value: "training" },
@@ -86,4 +86,13 @@ it("shows the recorded model by default and exposes the incorrect read", () => {
   expect(dialog).toContain("Incorrect read");
   expect(dialog).toContain("get_address");
   expect(dialog).toContain("track_order");
+});
+
+it.each(["Evaluations", "Datasets"])("pluralizes zero, one and multiple results in %s", (page) => {
+  click(page);
+  const search = screen.getByRole("searchbox");
+  for (const [query, label] of [["no-such-synthetic-case", "0 results"], ["tc013", "1 result"], ["", "72 results"]]) {
+    fireEvent.change(search, { target: { value: query } });
+    expect(screen.getByText(label)).toBeTruthy();
+  }
 });

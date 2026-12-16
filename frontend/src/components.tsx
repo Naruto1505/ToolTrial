@@ -289,7 +289,8 @@ export function Overview({
       "muted",
       b.abstain,
       "",
-      b.rows.filter((r) => r.empty && !r.ok).length + " missed calls",
+      b.rows.filter((r) => r.empty && !r.ok).length +
+        (b.rows.filter((r) => r.empty && !r.ok).length === 1 ? " missed call" : " missed calls"),
     ],
     [
       "reg",
@@ -298,7 +299,7 @@ export function Overview({
       "bad",
       d.reg,
       "",
-      d.newWrite + " new wrong writes",
+      d.newWrite + (d.newWrite === 1 ? " new wrong write" : " new wrong writes"),
     ],
   ];
   const groups: [Filter, string, string, number][] = [
