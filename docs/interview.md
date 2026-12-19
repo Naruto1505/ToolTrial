@@ -1,5 +1,62 @@
 # Demo and interview guide
 
+## Current React walkthrough
+
+Use the [Docker dashboard](http://127.0.0.1:8012/app/) after following the
+[setup guide](development.md). All LLM decisions shown are recorded replay.
+The gallery below comes from an isolated production build and synthetic history.
+
+1. **Overview:** six configurations share 72 Standard cases. Compare classifier
+   0.45 (50/72) against recorded GPT-OSS (72/72).
+2. **Challenge:** switch to 32 cases. In Evaluations, search `negation-05` and open
+   it. Distinguish a destination lookup from the recorded tracking proposal.
+3. **Regression:** Quick guide → Show Qwen comparison. The 19-case net improvement
+   hides five regressions, including four newly incorrect writes. Inspect `tc018`.
+4. **Playground:** try the refund lookup at write thresholds 0.22 and 0.45. Blocking
+   an incorrect write does not automatically produce the required lookup.
+5. **Experiments:** inspect recorded latency/tokens; in connected mode save and
+   restore benchmark comparisons. No live model runs during this walkthrough.
+
+[Watch the current React walkthrough](ToolTrial-react-demo.webm) ·
+[Original historical 48-second demonstration](ToolTrial-demo.mp4)
+
+| View | What to inspect |
+| --- | --- |
+| [Overview](images/overview.png) | Six bars and the selected comparison |
+| [Standard comparison](images/standard-gpt-oss.png) | Correctness, writes and recorded performance |
+| [Challenge error list](images/challenge-errors.png) | One matched result, not one regression |
+| [negation-05 detail](images/negation-05.png) | Unchanged label and recorded incorrect read |
+| [Performance](images/recorded-performance.png) | Capture date, request latency and token counts |
+| [Playground](images/playground.png) | Actual browser classifier prediction |
+| [Saved comparisons](images/saved-comparisons.png) | Only isolated synthetic history |
+| [Qwen regressions](images/qwen-regressions.png) | Improved average with newly wrong decisions |
+| [Qwen case](images/qwen-case.png) | One concrete changed proposal |
+| [Datasets](images/datasets.png) | Synthetic requests and labels |
+| [Mobile](images/overview-mobile.png) | 390 × 844 viewport |
+| [Light theme](images/overview-light.png) | The same approved design in light mode |
+
+![Recorded Standard performance](images/recorded-performance.png)
+
+## Explain the engineering choices
+
+- Exact-name grading makes replay deterministic but deliberately excludes arguments
+  and execution outcomes. It is a narrow evaluation contract.
+- Browser/Python parity checks protect the embedded model implementation; capture
+  fingerprints protect provenance. Neither proves model quality outside the cases.
+- Saved comparisons use atomic persistence, idempotent retries and dataset
+  fingerprints. PostgreSQL/SQLite tests exercise both storage paths.
+- Hybrid request reduction is a retrospective simulation. The independent Contrast
+  pairs expose accepted wrong proposals that abstention-only fallback cannot repair.
+- The hosted baseline ran Python, frontend and Docker jobs; the latest preparation
+  branch is locally verified and remains unpushed.
+
+Suggested portfolio wording: “Built a React/TypeScript and FastAPI framework for
+synthetic tool-selection evaluation, with recorded LLM replay, case-level regression
+gates, PostgreSQL persistence, OpenTelemetry and verified Docker CI. Demonstrated
+that a gain of 19 correct Qwen decisions concealed four new incorrect writes.”
+
+The following portable walkthrough remains useful for the earlier single-file UI.
+
 ## First show the model comparison
 
 From the server dashboard, save both Qwen runs on the standard suite. Compare them and explain the four newly incorrect write proposals. Then choose Challenge, ML at 0.45 and Wrong writes. The customer wanted a translation, yet the model chose open_ticket. This is a more informative failure than an average score.

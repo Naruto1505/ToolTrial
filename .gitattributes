@@ -16,3 +16,5 @@ frontend/src/*.css text eol=lf
 frontend/src/*.ts text eol=lf
 frontend/src/*.tsx text eol=lf
 *.mp4 binary
+*.webm binary
+*.png binary

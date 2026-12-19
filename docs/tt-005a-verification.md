@@ -1,5 +1,10 @@
 # TT-005A · Production packaging and local CI checks
 
+Historical report: the hosted-CI limitation at the end applied to TT-005A.
+TT-005B-2 subsequently verified all three jobs on `a1a6c34` in
+[run 49720663173](https://github.com/Naruto1505/ToolTrial/actions/runs/49720663173).
+See [TT-006A](tt-006a-verification.md) for the current local preparation branch.
+
 15 December 2026 · Windows · `feat/react-frontend` from `9448420`. See [startup and shutdown instructions](../README.md#run-the-production-build-with-docker-compose).
 
 ## Environment and design

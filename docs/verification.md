@@ -1,5 +1,10 @@
 # Verification record · v2
 
+This is the historical v2 record. Later work verified Docker, recorded hosted
+inference and the separate Contrast experiment; outstanding items below refer
+to the original session. See the [current report](tt-006a-verification.md) and
+[hosted CI run](https://github.com/Naruto1505/ToolTrial/actions/runs/49720663173).
+
 ## Verified on Windows · 14 December 2026
 
 The [Windows report](windows-check.md) records the commands and case-level results for Python 3.11.4 and SQLite. Dependency checks passed. Of 21 tests, 20 passed and the dedicated PostgreSQL test skipped. Chrome matched Python on 5,688 decisions. Loopback HTTP checks confirmed run storage, comparison and local tracing. The standard gate passed and the deliberate regression returned exit 1 for tc013.
