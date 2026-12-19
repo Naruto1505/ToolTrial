@@ -1,21 +1,11 @@
-# Attribution and publication licensing
+# Attribution and licensing
 
-## Project license: owner decision pending
+## Project license
 
-There is no root project license. This task does not add one or grant reuse rights.
-Before calling ToolTrial open source, the owner should explicitly select a license.
-Making a repository viewable is not equivalent to granting general reuse rights;
-see GitHub's [no-license guidance](https://choosealicense.com/no-permission/).
-
-Two suitable options to consider for original project code are:
-
-- [MIT](https://choosealicense.com/licenses/mit/): a short permissive license,
-  retaining copyright and license notices.
-- [Apache-2.0](https://choosealicense.com/licenses/apache-2.0/): permissive, with an
-  explicit contributor patent grant and additional notice/change requirements.
-
-This is a practical comparison, not assurance that either covers every third-party
-material. Selecting the project license does not replace dependency licenses.
+The [MIT License](../LICENSE) covers ToolTrial’s original code and documentation.
+Keep the copyright and permission notice with copies or substantial portions of
+the software. Third-party assets, packages, models and services retain their own
+terms.
 
 ## Models and inference provider
 
@@ -55,5 +45,4 @@ walkthrough capture the actual app using synthetic benchmark data, not stock or
 generated mockups. The older demonstration remains a historical artifact.
 
 Before distributing a standalone production bundle, include applicable third-party
-notices with that distribution as well as the eventual project license. This task
-does not change runtime packaging or publish a bundle.
+notices with that distribution as well as the [project license](../LICENSE).

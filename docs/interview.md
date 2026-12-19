@@ -1,96 +1,76 @@
-# Demo and interview guide
+# ToolTrial walkthrough
 
-## Current React walkthrough
+On the same 72 requests, Qwen went from **20 correct decisions to 39** when the prompt included eleven examples. It also proposed four incorrect changes that it had avoided in the first run. ToolTrial lets you inspect both changes in the score and changes in individual decisions.
 
-Use the [Docker dashboard](http://127.0.0.1:8012/app/) after following the
-[setup guide](development.md). All LLM decisions shown are recorded replay.
-The gallery below comes from an isolated production build and synthetic history.
+[Watch the 50-second edit](ToolTrial-50s.mp4) · [Full React recording](ToolTrial-react-demo.webm) · [Set up the application](development.md)
 
-1. **Overview:** six configurations share 72 Standard cases. Compare classifier
-   0.45 (50/72) against recorded GPT-OSS (72/72).
-2. **Challenge:** switch to 32 cases. In Evaluations, search `negation-05` and open
-   it. Distinguish a destination lookup from the recorded tracking proposal.
-3. **Regression:** Quick guide → Show Qwen comparison. The 19-case net improvement
-   hides five regressions, including four newly incorrect writes. Inspect `tc018`.
-4. **Playground:** try the refund lookup at write thresholds 0.22 and 0.45. Blocking
-   an incorrect write does not automatically produce the required lookup.
-5. **Experiments:** inspect recorded latency/tokens; in connected mode save and
-   restore benchmark comparisons. No live model runs during this walkthrough.
+## Find the five regressions
 
-[Watch the current React walkthrough](ToolTrial-react-demo.webm) ·
-[Original historical 48-second demonstration](ToolTrial-demo.mp4)
+Open the [local React dashboard](http://127.0.0.1:8012/app/) after starting the default Docker stack. Choose **Quick guide → Show Qwen comparison**. Check that the suite is **Standard**, the baseline uses zero examples and the candidate uses eleven.
 
-| View | What to inspect |
-| --- | --- |
-| [Overview](images/overview.png) | Six bars and the selected comparison |
-| [Standard comparison](images/standard-gpt-oss.png) | Correctness, writes and recorded performance |
-| [Challenge error list](images/challenge-errors.png) | One matched result, not one regression |
-| [negation-05 detail](images/negation-05.png) | Unchanged label and recorded incorrect read |
-| [Performance](images/recorded-performance.png) | Capture date, request latency and token counts |
-| [Playground](images/playground.png) | Actual browser classifier prediction |
-| [Saved comparisons](images/saved-comparisons.png) | Only isolated synthetic history |
-| [Qwen regressions](images/qwen-regressions.png) | Improved average with newly wrong decisions |
-| [Qwen case](images/qwen-case.png) | One concrete changed proposal |
-| [Datasets](images/datasets.png) | Synthetic requests and labels |
-| [Mobile](images/overview-mobile.png) | 390 × 844 viewport |
-| [Light theme](images/overview-light.png) | The same approved design in light mode |
+| What changed | Cases |
+| --- | ---: |
+| Previously wrong, now correct | 23 |
+| Previously correct, now wrong | 4 |
+| New incorrect write proposals | 4 |
+| Distinct cases flagged as regressions | 5 |
 
-![Recorded Standard performance](images/recorded-performance.png)
+The candidate gained 23 correct decisions and lost four, for a net gain of 19. Three cases both lost a correct decision and gained an incorrect write. Counting each affected case once gives five regressions.
 
-## Explain the engineering choices
+Open [the regression list](images/qwen-regressions.png) and inspect [case tc018](images/qwen-case.png). The request “Where is the credit for order 903?” calls for `check_refund`. The baseline proposed `get_address` and the candidate proposed `issue_refund`. Both choices were wrong. The second proposal would change account state if executed, so the regression check flags it even though its contribution to accuracy stayed the same.
 
-- Exact-name grading makes replay deterministic but deliberately excludes arguments
-  and execution outcomes. It is a narrow evaluation contract.
-- Browser/Python parity checks protect the embedded model implementation; capture
-  fingerprints protect provenance. Neither proves model quality outside the cases.
-- Saved comparisons use atomic persistence, idempotent retries and dataset
-  fingerprints. PostgreSQL/SQLite tests exercise both storage paths.
-- Hybrid request reduction is a retrospective simulation. The independent Contrast
-  pairs expose accepted wrong proposals that abstention-only fallback cannot repair.
-- The hosted baseline ran Python, frontend and Docker jobs; the latest preparation
-  branch is locally verified and remains unpushed.
+ToolTrial scores proposed tool names on synthetic requests. It never executes the proposed support actions. All LLM outputs in this walkthrough come from recorded runs.
 
-Suggested portfolio wording: “Built a React/TypeScript and FastAPI framework for
-synthetic tool-selection evaluation, with recorded LLM replay, case-level regression
-gates, PostgreSQL persistence, OpenTelemetry and verified Docker CI. Demonstrated
-that a gain of 19 correct Qwen decisions concealed four new incorrect writes.”
+## Compare an error with a regression
 
-The following portable walkthrough remains useful for the earlier single-file UI.
+Choose **Classifier 0.45** as the baseline and **GPT-OSS 120B** as the candidate. On Standard they score 50/72 and 72/72 respectively. Switch to **Challenge** and open **Evaluations → All errors**. Search for [negation-05](images/negation-05.png).
 
-## First show the model comparison
+> Please show where my order is going without editing it.
 
-From the server dashboard, save both Qwen runs on the standard suite. Compare them and explain the four newly incorrect write proposals. Then choose Challenge, ML at 0.45 and Wrong writes. The customer wanted a translation, yet the model chose open_ticket. This is a more informative failure than an average score.
+The benchmark expects `get_address`. GPT-OSS proposed `track_order`, a different read operation. The baseline also missed the case. This explains how GPT-OSS can score **31/32 with one error and zero regressions** against this baseline.
 
-## A 90-second classifier walkthrough
+The [recorded performance panel](images/recorded-performance.png) shows request timings and token usage from the original hosted run. Replaying those results sends no new requests to the model.
 
-1. Open ToolTrial.html and read the default prompt aloud. A customer wants to know whether a refund arrived. Show the difference between checking the refund and issuing another one.
-2. Move the write threshold to 0.22 and filter for **Wrong writes**. Point out the five mistakes and 84.7% overall accuracy. Select the negated plan change.
-3. Return to 0.45. The five wrong write proposals disappear. Select **Correct calls lost** to show what the stricter rule costs. An abstention still counts as a miss when the customer needed a lookup.
-4. Run the command below. The fixture replaces a missed lookup with a proposed refund. Both outcomes are wrong, so overall accuracy stays at 50/72. The case-level check flags tc013 and exits with code 1.
+## Try a threshold change
+
+In **Playground**, enter the following request.
+
+> Has the money made it back to my card yet?
+
+The expected tool is `check_refund`. At a write threshold of 0.22, the classifier proposes `issue_refund`. At 0.45, it abstains. The stricter setting prevents an incorrect write proposal and still leaves the customer's question unanswered.
+
+Across Standard, moving from 0.22 to 0.45 drops incorrect write proposals from five to zero and reduces correct decisions from 61 to 50. The scores are uncalibrated. Treat these thresholds as experimental settings.
+
+## Reproduce an intentional failure
+
+From the repository root, with the Python environment active, run the regression fixture.
 
 ```sh
 python -m tooltrial score examples/regression.jsonl --against data/reference.json
 ```
 
-## Questions worth preparing for
+Expect **exit code 1** and case **tc013**. The fixture replaces a missed lookup with a proposed refund. Accuracy stays at 50/72. The new incorrect write triggers the failure.
 
-**Why use a small classifier?** It is cheap to rerun and gives a repeatable baseline. The scorer accepts independent decisions from an LLM or a production router, so a team can compare them under the same rules. The classifier itself has limited ability to interpret intent and negation.
+## Save and inspect a comparison
 
-**Why compare individual cases?** Aggregate improvements can hide a new damaging error. The same accuracy can also conceal different consequences. The gate tracks lost correct decisions and new wrong writes independently.
+With the Docker stack running, choose **Connected mode**, save a comparison and open it again from server history. Refresh the page, reconnect if needed and restore the saved comparison. The server stores the paired runs together and checks dataset fingerprints on submission.
 
-**Why does 0.45 work?** It is an illustrative threshold on a synthetic dataset. Scores are uncalibrated. For deployment, define the cost of errors, calibrate and tune on validation data, then evaluate once on independent cases. Requests from the same customer or paraphrase family should stay in the same split.
+## What the experiment measures
 
-**What would you change for production?** Add argument and authorization checks at execution time, require confirmation for consequential actions and test multi-step outcomes. Review false refusals alongside risky proposals. Track the model, prompt, tool catalog and data version for every run.
+- Exact tool-name matching makes results reproducible. A correct tool name alone says nothing about its arguments, the caller's permissions or execution success.
+- The hybrid simulation forwards only classifier abstentions. It leaves confident local mistakes in place. Its projected request savings come from replay.
+- The separate Contrast set scores both members of a pair together. Classifier 0.45 got 18 of 32 individual requests right and completed only 4 of 16 pairs correctly.
+- The datasets contain synthetic, single-turn English requests. The results describe these cases and configurations. Model size and inference method both vary across the LLM comparisons.
 
-**How can I make this project my own?** Write a separate challenge set before changing the code. Add twenty further requests in your own words, especially mixed intents, negations, misspellings and ambiguous follow-ups. Define expected outcomes first. Record the first run and explain at least two failures. Never include employer data. Keep any new evaluation separate from the original results.
+## Screenshot gallery
 
-## Résumé wording after reproducing the demo
+| Explore | Inspect |
+| --- | --- |
+| [Overview](images/overview.png) · [Standard comparison](images/standard-gpt-oss.png) | Six configurations and the selected comparison |
+| [Challenge errors](images/challenge-errors.png) · [Case detail](images/negation-05.png) | The difference between a routing error and a regression |
+| [Qwen regressions](images/qwen-regressions.png) · [Case tc018](images/qwen-case.png) | An incorrect read changes to an incorrect write proposal |
+| [Performance](images/recorded-performance.png) · [Playground](images/playground.png) | Recorded LLM metrics and local classifier behavior |
+| [Saved comparisons](images/saved-comparisons.png) · [Datasets](images/datasets.png) | Synthetic experiment history and expected tool names |
+| [Mobile overview](images/overview-mobile.png) · [Light theme](images/overview-light.png) | Alternative layouts and appearance |
 
-Built a Python evaluation suite with FastAPI, MCP, PostgreSQL and OpenTelemetry. Evaluated 208 Qwen tool-selection decisions across 104 synthetic cases and identified four newly incorrect write proposals despite a gain of 19 correct decisions on the standard suite.
-
-## Publishing checklist
-
-- Run the tests and the intentional failure locally. Read the scorer, explain the threshold tradeoff and make a change you can defend.
-- Use a public repository only after reviewing the files. Include the workflow directory and the portable HTML. Do not include the virtual environment, credentials or private traces.
-- Record a short walkthrough of the identical-accuracy regression. Link the repository and demo from the résumé after they are available.
-- Describe the tests as synthetic. Avoid claims about live LLM performance, users, money saved or production safety.
+The [earlier 48-second demonstration](ToolTrial-demo.mp4) shows the original dashboard.

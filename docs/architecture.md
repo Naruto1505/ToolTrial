@@ -8,30 +8,23 @@ running models.
 
 ```mermaid
 flowchart TB
-  subgraph Build[Build time]
-    Python[Python HTML export] --> HTML[Portable ToolTrial.html]
-    HTML --> Prepare[prepare-data.mjs validation]
-    Evidence[Reviewed Qwen and GPT-OSS evidence] --> Prepare
-    Inputs[Catalog, training and labeled suites] --> Prepare
-    Prepare --> Snapshot[Generated snapshot.json]
-    Snapshot --> Vite[TypeScript and Vite build]
-  end
-  Vite --> React[React dashboard]
-  React -->|Browser mode| TS[TypeScript search, classifier and replay]
-  TS --> Local[Origin-scoped localStorage comparisons]
-  React -->|Connected mode, relative /api| API[FastAPI]
-  API --> Lab[Python evaluation and comparison engine]
-  Evidence --> Lab
-  API --> History[Atomic run and comparison persistence]
-  History --> SQLite[SQLite for native development]
-  History --> PG[PostgreSQL in Compose]
-  API --> Spans[OpenTelemetry local JSONL exporter]
-  MCP[MCP over stdio] --> Lab
+  HTML["Portable HTML export"] --> Prep["Snapshot validation"]
+  Evidence["Recorded decisions"] --> Prep
+  Cases["Catalog and cases"] --> Prep
+  Prep --> Build["Vite build"]
+  Build --> UI["React dashboard"]
+  UI --> TS["Browser evaluation"]
+  TS --> Local["Browser storage"]
+  UI --> API["FastAPI in connected mode"]
+  API --> Lab["Python grader"]
+  MCP["MCP over stdio"] --> Lab
+  API --> DB["SQLite or PostgreSQL"]
+  API --> Trace["Local traces"]
 ```
 
 [`prepare-data.mjs`](../frontend/prepare-data.mjs) reads the portable payload without
 executing HTML, checks suite and replay fingerprints, and validates GPT-OSS sample
-hashes and measurements. The generated snapshot is ignored by Git. It contains
+hashes and measurements. Git ignores the generated snapshot. It contains
 the trained classifier coefficients and vocabulary, catalog, cases and recordings.
 [`engine.ts`](../frontend/src/engine.ts) computes search, classification, exact grades
 and comparison deltas locally. No provider request is necessary.
@@ -45,8 +38,8 @@ not uploaded. Playground inputs go to Python only in connected mode and are not
 saved as comparison history.
 
 [`core.py`](../tooltrial/core.py) trains TF-IDF features and multiclass logistic
-regression using synthetic training prompts and tool descriptions. Search chooses
-the best cosine match above 0.12. Classifier read proposals use 0.22; writes use the
+regression using synthetic training prompts and tool descriptions. Search uses
+a cosine similarity cutoff of 0.12. Classifier read proposals use 0.22; writes use the
 selected cutoff. These are uncalibrated scores. Both return names, not executable
 functions. [`recorded.py`](../tooltrial/recorded.py) validates GPT-OSS evidence;
 [`runs.py`](../tooltrial/runs.py) validates and replays the original Qwen captures
@@ -64,15 +57,14 @@ read-only evaluation operations. They do not expose support-tool dispatch.
 ## Recording versus replay
 
 ```mermaid
-flowchart LR
-  Synthetic[Synthetic prompts and tool definitions] --> CLI[Hosted CLI]
-  CLI -->|Only explicit --live and hidden key| Groq[Groq provider]
-  Groq --> Checkpoint[Ignored local checkpoint]
-  Checkpoint --> Grade[Python exact-name grader]
-  Reviewed[Reviewed sanitized recordings and hashes] --> Replay[Offline replay]
+flowchart TB
+  CLI["Explicit live request"] --> Groq["Groq"]
+  Groq --> Raw["Private checkpoint"]
+  Reviewed["Reviewed recordings"] --> Replay["Offline replay"]
+  Raw --> Grade["Exact-name grader"]
   Replay --> Grade
-  Labels[Expected labels held locally] --> Grade
-  Grade --> Report[Per-case results and regression report]
+  Labels["Expected labels"] --> Grade
+  Grade --> Report["Case results and regressions"]
 ```
 
 [`hosted.py`](../tooltrial/hosted.py) previews offline by default. The explicit
@@ -93,15 +85,15 @@ independent paired set with local baselines, without LLM recordings.
 ## Regression and delivery checks
 
 ```mermaid
-flowchart LR
-  Change[Code, configuration or evidence change] --> Backend[Python and disposable PostgreSQL tests]
-  Change --> Frontend[Frontend tests, TypeScript, Vite and parity]
-  Backend --> Gates[Standard gate, tc013 failure, replays, hybrid and contrast]
-  Gates --> Portable[Portable browser parity]
-  Portable --> Docker[Compose production verification]
+flowchart TB
+  Change["Push or pull request"] --> Backend["Backend tests"]
+  Change --> Frontend["Frontend tests and build"]
+  Backend --> Gates["Regression gates and replay"]
+  Gates --> Portable["Portable checks"]
+  Portable --> Docker["Docker Compose checks"]
   Frontend --> Docker
-  Docker --> Checks[Browser, API, SQL, telemetry and recreation]
-  Backend --> Artifact[Synthetic run.json and portable HTML only]
+  Docker --> Checks["Browser, storage and tracing"]
+  Backend --> Artifact["Synthetic report and HTML"]
 ```
 
 [`check.yml`](../.github/workflows/check.yml) has read-only repository permissions.
@@ -115,5 +107,5 @@ keeps PostgreSQL unexposed and persists history and spans in named volumes.
 The gate catches lost correct decisions, new incorrect writes, unknown names and
 violated count limits. It returns 1 for a regression and 2 for input/setup errors.
 Tests do not call live providers. Hosted CI is verified on the baseline commit;
-this documentation branch has separate [local verification](tt-006a-verification.md).
+the presentation update has separate [local verification](tt-006a-verification.md).
 Public hosting, authentication and production operations are not implemented here.

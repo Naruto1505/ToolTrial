@@ -109,7 +109,7 @@ python -m tooltrial score examples/regression.jsonl --against data/reference.jso
 
 The final command deliberately fails with exit code 1 and prints `tc013`. The synthetic trace changes a single abstention to an incorrect refund. Overall accuracy stays the same. A test on accuracy alone misses this regression.
 
-The gate fails on any previously correct case that breaks, new wrong write, unknown tool, or violated count limit. Input and transport errors return 2. The reference contains the full 0.45 run. Its SHA-256 fingerprint covers the catalog, training data and evaluation cases. Review changes to the reference like test changes. The GitHub Actions workflow defines backend, frontend and Docker checks and restricts artifacts to the synthetic report and portable HTML. All three jobs passed on `a1a6c34` in [hosted run 49720663173](https://github.com/Naruto1505/ToolTrial/actions/runs/49720663173). The preparation branch has only been verified locally and has not been pushed.
+The gate fails on any previously correct case that breaks, new wrong write, unknown tool, or violated count limit. Input and transport errors return 2. The reference contains the full 0.45 run. Its SHA-256 fingerprint covers the catalog, training data and evaluation cases. Review changes to the reference like test changes. The GitHub Actions workflow defines backend, frontend and Docker checks and restricts artifacts to the synthetic report and portable HTML. All three jobs passed on `a1a6c34` in [hosted run 49720663173](https://github.com/Naruto1505/ToolTrial/actions/runs/49720663173). See the [local verification report](tt-006a-verification.md) for the later presentation changes.
 
 
 ## Evaluate an external agent
@@ -157,7 +157,7 @@ The Model Context Protocol server exposes `benchmark`, `inspect_case` and `previ
 - To adapt the CLI, copy the data directory, edit the catalog, train and cases files, then use `python -m tooltrial --data mydata eval --out mydata/reference.json`. Review the new reference independently. The built-in browser examples assume the supplied support catalog. HTTP and MCP use the bundled data. GET /evaluate and POST /score accept the optional query parameter suite=challenge.
 - Optional browser checks require `python -m pip install playwright` and `python -m playwright install chromium`. Run `python -m tests.check_browser` to check the interface and compare all 79 slider settings to Python.
 
-See [the demo and interview guide](interview.md) for a short walkthrough and [verification notes](verification.md) for the tested scope.
+See [the visual walkthrough](interview.md) for a short walkthrough and [verification notes](verification.md) for the tested scope.
 
 ## React development
 
@@ -179,7 +179,7 @@ The application is at <http://127.0.0.1:8012/app/>. Linux Compose execution is v
 
 ## Optional hosted inference
 
-`python -m tooltrial.hosted smoke` is an offline three-case preview. Only `python -m tooltrial.hosted smoke --live` makes provider requests. Enter a dedicated Groq key at its hidden terminal prompt, never in an argument, file or screenshot. Requests can consume quota or incur provider charges. See the [hosted CLI protocol](tt-003a-hosted.md) for limits, full-suite previews, checkpoint recovery and local replay. The dashboard has no live inference route.
+`python -m tooltrial.hosted smoke` is an offline three-case preview. The hosted CLI makes provider requests when you explicitly supply `--live` for the selected suite. For example, `python -m tooltrial.hosted smoke --live` sends up to three requests. Enter a dedicated Groq key at its hidden terminal prompt, never in an argument, file or screenshot. Requests can consume quota or incur provider charges. See the [hosted CLI protocol](tt-003a-hosted.md) for limits, full-suite previews, checkpoint recovery and local replay. The dashboard has no live inference route.
 
 ## Development checks
 
